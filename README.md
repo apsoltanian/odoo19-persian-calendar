@@ -6,6 +6,16 @@ The technical addon name is `persian_calendar`; the user-facing name is **Persia
 
 **Status:** Development — not production-ready. The first stable release will be **1.0.0** (Odoo addon version `19.0.1.0.0`). Development happens on `develop`; `main` is reserved for stable releases.
 
+## Current implementation
+
+- Pure Python and JavaScript Jalali/Gregorian calendar engines.
+- Odoo 19 OWL field widget `persian_date` for Date and Datetime fields.
+- Persian/Arabic/Latin digit input and Saturday-first Jalali month navigation.
+- Read-only Jalali display and canonical Gregorian Odoo record values.
+- CI checks for the calendar engines, addon manifest/assets, QWeb XML, and field JavaScript syntax.
+
+The field widget is currently opt-in. Add `widget="persian_date"` to a Date or Datetime field in a view. See [Odoo integration instructions](docs/ODOO_INTEGRATION.md).
+
 ## Goals
 
 - Accurate Jalali/Gregorian conversion and calendar calculations.
@@ -23,11 +33,10 @@ Odoo's native `Date` and `Datetime` values remain in their canonical Gregorian r
 
 Addon source: `persian_calendar/`
 
-The standalone Jalali engine is available in Python and JavaScript. Automated Python regression tests run in GitHub Actions.
-
 - [Project scope](docs/PROJECT_SCOPE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Odoo integration](docs/ODOO_INTEGRATION.md)
 
 ## License
 
