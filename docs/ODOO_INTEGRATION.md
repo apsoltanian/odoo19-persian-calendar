@@ -16,6 +16,10 @@ The widget provides:
 - Date and datetime support; datetime values retain the existing local time unless
   a new `HH:mm` value is entered after the date.
 - Read-only Jalali display.
+- Calendar controls remain clickable while the text input loses focus.
+- Datetime input accepts an optional local `HH:mm` value (Persian, Arabic, or Latin
+  digits); nonexistent wall times inside a daylight-saving transition gap are rejected
+  instead of being silently shifted by Luxon.
 - Native Odoo/Luxon values are written back to the record; database and ORM values
   remain canonical Gregorian.
 
