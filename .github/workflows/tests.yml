@@ -52,6 +52,7 @@ jobs:
         run: |
           node --check shamsi_calendar/static/lib/jalaali.js
           node --check shamsi_calendar/static/src/core/jalali.js
+          node --check shamsi_calendar/static/tests/persian_date_field.test.js
           npm run test:js
       - name: Publish generated upstream files
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
