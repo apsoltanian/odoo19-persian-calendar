@@ -27,7 +27,9 @@ All development takes place on `develop`. `main` is reserved for stable releases
 
 ## Phase 3 — Cross-application coverage
 - [x] Jalali Calendar View month navigation, week/day headers, and event positioning.
-- [ ] Search and date filters.
+- [x] Jalali month, quarter, and year periods for standard search date filters.
+- [ ] Jalali date grouping and aggregation.
+
 - [ ] Import and export.
 - [ ] Reports and printable documents.
 - [ ] Standard Odoo applications regression matrix.
