@@ -12,7 +12,7 @@ The technical addon name is `persian_calendar`; the user-facing name is **Persia
 - Odoo 19 OWL field widget `persian_date` for Date and Datetime fields.
 - Persian/Arabic/Latin digit input and Saturday-first Jalali month navigation.
 - Read-only Jalali display and canonical Gregorian Odoo record values.
-- CI checks for the calendar engines, addon manifest/assets, QWeb XML, and field JavaScript syntax.
+- CI checks for the calendar engines, addon manifest/assets, QWeb XML, field JavaScript syntax, and a clean Odoo 19 addon installation.
 
 The field widget is currently opt-in. Add `widget="persian_date"` to a Date or Datetime field in a view. See [Odoo integration instructions](docs/ODOO_INTEGRATION.md).
 
