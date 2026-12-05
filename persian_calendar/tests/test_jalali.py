@@ -77,6 +77,8 @@ class TestJalaliCalendar(unittest.TestCase):
             parse_jalali("۱۴۰۴/۱۲/۳۰")
         with self.assertRaises(ValueError):
             parse_jalali("not a date")
+        with self.assertRaises(TypeError):
+            from_gregorian(True, 1, 1)
 
     def test_supported_year_bounds(self):
         self.assertTrue(is_valid_date(MIN_JALALI_YEAR, 1, 1))
