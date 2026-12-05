@@ -3,6 +3,7 @@
 import { CalendarRenderer } from "@web/views/calendar/calendar_renderer";
 import { CalendarCommonRenderer } from "@web/views/calendar/calendar_common/calendar_common_renderer";
 import { fromGregorian, toPersianDigits } from "../core/jalali";
+import { getJalaliMonthRange } from "./persian_calendar_model";
 
 const { DateTime } = luxon;
 
@@ -13,28 +14,28 @@ export class PersianCalendarCommonRenderer extends CalendarCommonRenderer {
         options.weekNumbers = false;
 
         options.dayCellContent = ({ date }) => {
-            const value = DateTime.fromJSDate(date, isMonth ? { zone: "UTC" } : {});
+            const value = DateTime.fromJSDate(date);
             const jalali = fromGregorian(value.year, value.month, value.day);
             return { html: toPersianDigits(jalali.day) };
         };
 
         if (isMonth) {
-            options.visibleRange = {
-                start: this.props.model.rangeStart.toISODate(),
-                end: this.props.model.rangeEnd.plus({ days: 1 }).toISODate(),
+            options.visibleRange = () => {
+                const date = this.props.model.date || DateTime.local().startOf("day");
+                const range = getJalaliMonthRange(date, this.props.model.monthOverflow);
+                return {
+                    start: range.start.toISODate(),
+                    end: range.end.plus({ days: 1 }).toISODate(),
+                };
             };
             options.firstDay = 6;
-            options.weekNumbers = false;
         }
 
         return options;
     }
 
     headerTemplateProps(date) {
-        const isMonth = this.props.model.scale === "month";
-        const value = DateTime.fromJSDate(date, isMonth ? { zone: "UTC" } : {})
-            .plus({ hour: 1 })
-            .setLocale(luxon.Settings.defaultLocale);
+        const value = DateTime.fromJSDate(date).setLocale(luxon.Settings.defaultLocale);
         return {
             weekdayShort: value.toFormat("ccc"),
             weekdayLong: value.toFormat("cccc"),
