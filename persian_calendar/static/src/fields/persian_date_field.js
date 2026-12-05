@@ -23,12 +23,19 @@ function isoDate(year, month, day) {
     return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function gregorianDateTime(iso, current, isDatetime) {
+function gregorianDateTime(iso, current, isDatetime, time = "") {
     const [year, month, day] = iso.split("-").map(Number);
-    if (isDatetime && current?.isValid) {
-        return current.set({ year, month, day });
+    let next = isDatetime && current?.isValid
+        ? current.set({ year, month, day })
+        : DateTime.fromISO(iso, { zone: current?.zoneName || "local" }).startOf("day");
+    if (isDatetime && time) {
+        const match = time.match(/^(\\d{1,2}):(\\d{2})$/);
+        if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
+            throw new RangeError("Invalid time");
+        }
+        next = next.set({ hour: Number(match[1]), minute: Number(match[2]), second: 0, millisecond: 0 });
     }
-    return DateTime.fromISO(iso, { zone: current?.zoneName || "local" }).startOf("day");
+    return next;
 }
 
 export class PersianDateField extends Component {
