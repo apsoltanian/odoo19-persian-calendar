@@ -22,7 +22,9 @@ export class PersianCalendarCommonRenderer extends CalendarCommonRenderer {
         if (isMonth) {
             const date = this.props.model.date || DateTime.local().startOf("day");
             const range = getJalaliMonthRange(date, this.props.model.monthOverflow);
-            const dayCount = Math.round(range.end.diff(range.start, "days").days) + 1;
+            const dayCount = Math.round(
+                range.end.startOf("day").diff(range.start.startOf("day"), "days").days
+            ) + 1;
             options.initialView = "persianMonth";
             options.initialDate = range.start.toISO();
             options.fixedWeekCount = false;
