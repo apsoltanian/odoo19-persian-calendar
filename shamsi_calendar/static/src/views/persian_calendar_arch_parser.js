@@ -12,6 +12,9 @@ export class PersianCalendarArchParser extends CalendarArchParser {
         if (archInfo.scale === "year" || !archInfo.scales.includes(archInfo.scale)) {
             archInfo.scale = "month";
         }
+        // The stock sidebar date picker is Gregorian; do not expose it in the
+        // Jalali view until it is replaced by a Persian-aware counterpart.
+        archInfo.showDatePicker = false;
         return archInfo;
     }
 }
