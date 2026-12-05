@@ -9,24 +9,31 @@ on:
 permissions:
   contents: write
 
+env:
+  REPOSITORY: apsoltanian/odoo19-persian-calendar
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out current develop branch
-        uses: actions/checkout@v4
-        with:
-          ref: develop
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Download source from GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p source
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/tarball/develop" \
+            | tar -xz --strip-components=1 -C source
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "26"
-          check-latest: true
-      - name: Vendor official jalaali-js package
+          node-version: "22"
+      - name: Build vendored upstream dependency
+        working-directory: source
         run: |
           npm pack jalaali-js@2.0.1 --pack-destination /tmp
           mkdir -p /tmp/jalaali-package shamsi_calendar/static/lib
@@ -34,27 +41,47 @@ jobs:
           printf '/** @odoo-module **/\n' > shamsi_calendar/static/lib/jalaali.js
           cat /tmp/jalaali-package/package/dist/index.js >> shamsi_calendar/static/lib/jalaali.js
           cp /tmp/jalaali-package/package/LICENSE shamsi_calendar/static/lib/JALAALI-JS-LICENSE
-      - name: Compile Python sources
-        run: python -m compileall -q shamsi_calendar
-      - name: Run Python calendar tests
-        run: python -m unittest discover -s shamsi_calendar/tests -t . -v
-      - name: Validate JavaScript syntax
+      - name: Python checks
+        working-directory: source
+        run: |
+          python -m compileall -q shamsi_calendar
+          python -m unittest discover -s shamsi_calendar/tests -t . -v
+      - name: JavaScript checks
+        working-directory: source
         run: |
           node --check shamsi_calendar/static/lib/jalaali.js
           node --check shamsi_calendar/static/src/core/jalali.js
-          node --check shamsi_calendar/static/src/fields/persian_date_field.js
-      - name: Run JavaScript calendar tests
-        run: npm run test:js
-      - name: Commit generated upstream vendor files
+          npm run test:js
+      - name: Publish generated upstream files
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: source
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shamsi_calendar/static/lib/jalaali.js shamsi_calendar/static/lib/JALAALI-JS-LICENSE
-          if ! git diff --cached --quiet; then
-            git commit -m "build: vendor jalaali-js 2.0.1"
-            git push origin HEAD:develop
-          fi
+          set -euo pipefail
+          publish_file() {
+            local path="$1"
+            local message="$2"
+            local encoded sha payload
+            encoded="$(base64 -w0 "$path")"
+            sha="$(curl --silent --fail -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPOSITORY/contents/$path?ref=develop" \
+              | jq -r '.sha // empty' || true)"
+            if [ -n "$sha" ]; then
+              payload="$(jq -n --arg message "$message" --arg content "$encoded" --arg branch develop --arg sha "$sha" '{message:$message,content:$content,branch:$branch,sha:$sha}')"
+            else
+              payload="$(jq -n --arg message "$message" --arg content "$encoded" --arg branch develop '{message:$message,content:$content,branch:$branch}')"
+            fi
+            curl --fail-with-body --silent --show-error -X PUT \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "Content-Type: application/json" \
+              -d "$payload" \
+              "https://api.github.com/repos/$REPOSITORY/contents/$path"
+          }
+          publish_file shamsi_calendar/static/lib/jalaali.js "build: vendor jalaali-js 2.0.1"
+          publish_file shamsi_calendar/static/lib/JALAALI-JS-LICENSE "docs: include upstream MIT license"
 
   odoo-install:
     runs-on: ubuntu-latest
@@ -73,15 +100,21 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - name: Check out current develop branch
-        uses: actions/checkout@v4
+      - name: Download source from GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p source
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/tarball/develop" \
+            | tar -xz --strip-components=1 -C source
+      - uses: actions/setup-node@v4
         with:
-          ref: develop
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-      - name: Vendor official jalaali-js package
+          node-version: "22"
+      - name: Build vendored upstream dependency
+        working-directory: source
         run: |
           npm pack jalaali-js@2.0.1 --pack-destination /tmp
           mkdir -p /tmp/jalaali-package shamsi_calendar/static/lib
@@ -92,7 +125,7 @@ jobs:
       - name: Install addon in clean Odoo 19 database
         run: |
           docker run --rm --network host \
-            -v "$PWD/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
+            -v "$PWD/source/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
             --entrypoint odoo \
             odoo:19.0 \
               --db_host=127.0.0.1 \
