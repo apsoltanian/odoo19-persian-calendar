@@ -54,6 +54,8 @@ export function isLeapYear(year) {
 }
 
 export function monthLength(year, month) {
+    // Validate the year even when the month length is not leap-year dependent.
+    jalCal(year);
     if (!Number.isInteger(month) || month < 1 || month > 12) {
         throw new RangeError("Jalali month must be between 1 and 12");
     }
