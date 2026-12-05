@@ -69,7 +69,7 @@ test("week scale starts on Saturday and uses Jalali week headers", async () => {
     });
 
     await changeScale("week");
-    expect(".o_calendar_container h5").toHaveText("اسفند ۱۴۰۲ تا فروردین ۱۴۰۳");
+    expect(".o_calendar_container h5").toHaveText("اسفند ۱۴۰۲ تا فروردین ۱۴۰۳\nWeek ۱");
     expect('.fc-col-header-cell[data-date="2024-03-16"]').toHaveCount(1);
     expect('.fc-col-header-cell[data-date="2024-03-22"]').toHaveCount(1);
 });
