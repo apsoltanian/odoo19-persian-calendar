@@ -20,6 +20,7 @@ export class PersianCalendarCommonRenderer extends CalendarCommonRenderer {
         };
 
         if (isMonth) {
+            options.fixedWeekCount = false;
             options.visibleRange = () => {
                 const date = this.props.model.date || DateTime.local().startOf("day");
                 const range = getJalaliMonthRange(date, this.props.model.monthOverflow);
