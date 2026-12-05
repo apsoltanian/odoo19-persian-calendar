@@ -20,16 +20,21 @@ export class PersianCalendarCommonRenderer extends CalendarCommonRenderer {
         };
 
         if (isMonth) {
+            const date = this.props.model.date || DateTime.local().startOf("day");
+            const range = getJalaliMonthRange(date, this.props.model.monthOverflow);
+            const dayCount = Math.round(range.end.diff(range.start, "days").days) + 1;
+            options.initialView = "persianMonth";
+            options.initialDate = range.start.toISO();
             options.fixedWeekCount = false;
-            options.visibleRange = () => {
-                const date = this.props.model.date || DateTime.local().startOf("day");
-                const range = getJalaliMonthRange(date, this.props.model.monthOverflow);
-                return {
-                    start: range.start.toISODate(),
-                    end: range.end.plus({ days: 1 }).toISODate(),
-                };
-            };
             options.firstDay = 6;
+            options.views = {
+                ...options.views,
+                persianMonth: {
+                    type: "dayGrid",
+                    duration: { days: dayCount },
+                    fixedWeekCount: false,
+                },
+            };
         }
 
         return options;
