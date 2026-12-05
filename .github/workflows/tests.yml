@@ -38,6 +38,9 @@ jobs:
       - name: Run Python calendar tests
         working-directory: source
         run: python -m unittest discover -s persian_calendar/tests -t . -v
+      - name: Validate Odoo field JavaScript syntax
+        working-directory: source
+        run: node --check persian_calendar/static/src/fields/persian_date_field.js
       - name: Run JavaScript calendar tests
         working-directory: source
         run: npm run test:js
