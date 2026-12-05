@@ -8,10 +8,14 @@
             <t t-else="">
                 <div class="input-group">
                     <input class="o_input" type="text" autocomplete="off"
+                        t-ref="input"
                         t-att-value="state.draft"
                         t-att-placeholder="placeholderText"
                         t-att-required="props.required"
                         t-att-aria-invalid="state.error ? 'true' : 'false'"
+                        t-att-aria-haspopup="'dialog'"
+                        t-att-aria-expanded="state.open"
+                        t-att-aria-controls="pickerId"
                         t-on-input="onInput"
                         t-on-blur="applyDraft"
                         t-on-keydown="onKeydown"/>
@@ -20,39 +24,59 @@
                     <button class="btn btn-secondary" type="button"
                         title="انتخاب تاریخ شمسی"
                         aria-label="انتخاب تاریخ شمسی"
+                        t-att-aria-haspopup="'dialog'"
+                        t-att-aria-expanded="state.open"
+                        t-att-aria-controls="pickerId"
                         t-on-click="togglePicker">
                         <i class="fa fa-calendar" aria-hidden="true"/>
                     </button>
                 </div>
                 <div t-if="state.error" class="text-danger small mt-1" role="alert" t-esc="state.error"/>
-                <div t-if="state.open" class="o_persian_date_picker shadow bg-view border rounded p-2 mt-1"
+                <div t-if="state.open" t-ref="picker" t-att-id="pickerId"
+                    class="o_persian_date_picker shadow bg-view border rounded p-2 mt-1"
                     role="dialog" aria-label="تقویم شمسی" t-on-mousedown.prevent="() => {}">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <button class="btn btn-sm btn-light" type="button" aria-label="ماه قبل" t-on-click="() => this.changeMonth(-1)">
-                            <i class="fa fa-chevron-right"/>
+                        <button class="btn btn-sm btn-light" type="button" aria-label="ماه قبل"
+                            t-on-click="() => this.changeMonth(-1)">
+                            <i class="fa fa-chevron-right" aria-hidden="true"/>
                         </button>
-                        <strong><t t-esc="monthName"/> <t t-esc="yearLabel"/></strong>
-                        <button class="btn btn-sm btn-light" type="button" aria-label="ماه بعد" t-on-click="() => this.changeMonth(1)">
-                            <i class="fa fa-chevron-left"/>
+                        <strong aria-live="polite"><t t-esc="monthName"/> <t t-esc="yearLabel"/></strong>
+                        <button class="btn btn-sm btn-light" type="button" aria-label="ماه بعد"
+                            t-on-click="() => this.changeMonth(1)">
+                            <i class="fa fa-chevron-left" aria-hidden="true"/>
                         </button>
                     </div>
-                    <div class="o_persian_date_grid" role="group" aria-label="روزهای ماه">
-                        <t t-foreach="weekdays" t-as="weekdayName" t-key="weekdayName">
-                            <span class="o_persian_weekday" role="columnheader" t-esc="weekdayName"/>
-                        </t>
-                        <t t-foreach="days" t-as="day" t-key="day.key">
-                            <button type="button"
-                                class="o_persian_day"
-                                t-att-class="{'o_outside_month': !day.inMonth, 'o_selected': day.selected}"
-                                t-att-data-date="day.iso"
-                                t-att-disabled="day.disabled"
-                                t-on-click="() => this.selectDay(day)">
-                                <t t-esc="day.label"/>
-                            </button>
+                    <div class="o_persian_date_grid" role="grid" aria-label="روزهای ماه">
+                        <div class="o_persian_weekdays" role="row">
+                            <t t-foreach="weekdays" t-as="weekdayName" t-key="weekdayName">
+                                <span class="o_persian_weekday" role="columnheader" t-esc="weekdayName"/>
+                            </t>
+                        </div>
+                        <t t-foreach="dayRows" t-as="week" t-key="week[0].key">
+                            <div class="o_persian_days_row" role="row">
+                                <t t-foreach="week" t-as="day" t-key="day.key">
+                                    <div role="gridcell"
+                                        t-att-aria-selected="day.selected"
+                                        t-att-aria-disabled="day.disabled">
+                                        <button type="button"
+                                            class="o_persian_day"
+                                            t-att-class="{'o_outside_month': !day.inMonth, 'o_selected': day.selected}"
+                                            t-att-data-date="day.iso"
+                                            t-att-tabindex="day.tabIndex"
+                                            t-att-aria-label="day.accessibleLabel"
+                                            t-att-disabled="day.disabled"
+                                            t-on-keydown="(ev) => this.onDayKeydown(ev, day)"
+                                            t-on-click="() => this.selectDay(day)">
+                                            <t t-esc="day.label"/>
+                                        </button>
+                                    </div>
+                                </t>
+                            </div>
                         </t>
                     </div>
                     <div class="d-flex justify-content-end mt-2">
-                        <button type="button" class="btn btn-sm btn-link" t-on-click="() => this.state.open = false">بستن</button>
+                        <button type="button" class="btn btn-sm btn-link"
+                            t-on-click="() => this.state.open = false">بستن</button>
                     </div>
                 </div>
             </t>
