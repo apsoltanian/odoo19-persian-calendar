@@ -49,4 +49,6 @@ test("Jalali input parses to canonical Gregorian ISO date", () => {
 test("invalid Gregorian dates and unsupported Jalali years are rejected", () => {
     assert.throws(() => fromGregorian(2025, 2, 29), RangeError);
     assert.throws(() => toGregorian(4000, 1, 1), RangeError);
+    assert.equal(isValidDate(-62, 1, 1), false);
+    assert.equal(isValidDate(3178, 1, 1), false);
 });
