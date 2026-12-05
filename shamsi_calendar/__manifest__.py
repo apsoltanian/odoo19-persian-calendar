@@ -15,6 +15,8 @@
         "web.assets_backend": [
             "shamsi_calendar/static/lib/jalaali.js",
             "shamsi_calendar/static/src/core/jalali.js",
+            "shamsi_calendar/static/src/core/jalali_periods.js",
+            "shamsi_calendar/static/src/search/**/*",
             "shamsi_calendar/static/src/views/**/*",
             "shamsi_calendar/static/src/fields/persian_date_field.js",
             "shamsi_calendar/static/src/fields/persian_date_field.xml",
