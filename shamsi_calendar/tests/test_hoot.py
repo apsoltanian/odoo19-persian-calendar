@@ -39,7 +39,7 @@ if odoo is not None:
                 from pathlib import Path
 
                 chrome_logs = sorted(
-                    Path("/tmp/odoo_tests/shamsi_calendar_test/chrome_logs").glob("chrome_log_*.txt")
+                    Path("/tmp/odoo_tests/shamsi_calendar_test/chrome_logs").glob("chrome_log_*")
                 )
                 if chrome_logs:
                     print(chrome_logs[-1].read_text(encoding="utf-8", errors="replace")[-20000:])
