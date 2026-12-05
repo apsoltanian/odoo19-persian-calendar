@@ -131,9 +131,9 @@ export class PersianDateField extends Component {
             return;
         }
         try {
-            const datePart = draft.split(/\s+/)[0];
+            const [datePart, timePart = ""] = draft.split(/\s+/);
             const iso = parseJalali(datePart);
-            const next = gregorianDateTime(iso, this.value, this.isDatetime);
+            const next = gregorianDateTime(iso, this.value, this.isDatetime, timePart);
             await this.props.record.update({ [this.props.name]: next });
             this.state.error = "";
             this.state.open = false;
