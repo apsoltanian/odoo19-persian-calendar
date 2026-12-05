@@ -9,6 +9,9 @@
     "depends": ["base", "web"],
     "data": [],
     "assets": {
+        "web.assets_unit_tests": [
+            "shamsi_calendar/static/tests/**/*",
+        ],
         "web.assets_backend": [
             "shamsi_calendar/static/lib/jalaali.js",
             "shamsi_calendar/static/src/core/jalali.js",
