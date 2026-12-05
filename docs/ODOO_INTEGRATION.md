@@ -37,6 +37,18 @@ The addon registers a Jalali implementation for the standard Odoo `calendar` vie
 The original Gregorian implementation remains available under the `calendar_gregorian`
 view registry key for diagnostics and compatibility.
 
+## Search date filters
+
+Standard search-view date filters (`<filter date="date_field"/>`) now expose Jalali
+month, season/quarter, and year periods. Selected Jalali periods are converted to
+Gregorian Date/Datetime domain boundaries before being sent to the ORM. Datetime
+boundaries are built in the user's effective browser timezone and serialized using
+Odoo's UTC convention. Existing custom date-filter domains are passed through unchanged.
+
+Date grouping/aggregation (for example, grouping records by Jalali month), the
+custom filter domain editor's date picker, and saved filters containing manually
+authored Gregorian domains are not converted by this integration.
+
 ## Important scope boundary
 
 The Date/Datetime field widget remains opt-in; it does not yet replace Odoo's default
