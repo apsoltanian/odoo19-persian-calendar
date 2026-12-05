@@ -19,12 +19,13 @@ jobs:
       - name: Download source from GitHub API
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p source
           curl --fail --location --retry 3 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$REPOSITORY/tarball/develop" \
+            "https://api.github.com/repos/$REPOSITORY/tarball/$SOURCE_REF" \
             | tar -xz --strip-components=1 -C source
       - uses: actions/setup-python@v7
         with:
@@ -103,12 +104,13 @@ jobs:
       - name: Download source from GitHub API
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p source
           curl --fail --location --retry 3 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$REPOSITORY/tarball/develop" \
+            "https://api.github.com/repos/$REPOSITORY/tarball/$SOURCE_REF" \
             | tar -xz --strip-components=1 -C source
       - uses: actions/setup-node@v4
         with:
