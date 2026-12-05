@@ -36,7 +36,13 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn('supportedTypes: ["date", "datetime"]', source)
         self.assertIn("record.update", source)
         self.assertIn('adjusted.hour !== hour || adjusted.minute !== minute', source)
-        self.assertIn('parts.length > (this.isDatetime ? 2 : 1)', source)
+        self.assertIn('parts.length > (this.showTime ? 2 : 1)', source)
+        self.assertIn('supportedOptionNames', source)
+        self.assertIn('"min_date"', source)
+        self.assertIn('"max_date"', source)
+        self.assertIn('this.validateRange(next)', source)
+        self.assertIn('options.rounding', source)
+        self.assertIn('this.props.showSeconds', source)
 
     def test_calendar_keeps_focus_when_using_picker_controls(self):
         template = (ADDON / "static/src/fields/persian_date_field.xml").read_text(encoding="utf-8")
