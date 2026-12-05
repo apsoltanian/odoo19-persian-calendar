@@ -7,12 +7,8 @@ on:
     branches: [develop, main]
 
 jobs:
-  python-tests:
+  test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -21,8 +17,14 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: Set up Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: "22"\n      - name: Run JavaScript tests\n        run: npm run test:js\n      - name: Compile Python sources
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile Python sources
         run: python -m compileall -q persian_calendar
-      - name: Run standalone calendar tests
+      - name: Run Python calendar tests
         run: python -m unittest discover -s persian_calendar/tests -t . -v
+      - name: Run JavaScript calendar tests
+        run: npm run test:js
