@@ -186,3 +186,76 @@ test("datetime display follows a negative-offset timezone across midnight", asyn
 
     expect(".o_persian_date_field input").toHaveValue("۱۴۰۲/۱۲/۲۹ ۱۶:۳۰");
 });
+
+test("enforces native minimum and maximum date options", async () => {
+    CalendarEvent._records = [{ id: 1, date: "2024-03-20" }];
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].date);
+    });
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: `<form><field name="date" widget="persian_date"
+            options="{'min_date': '2024-03-20', 'max_date': '2024-03-22'}"/></form>`,
+    });
+
+    await contains(".o_persian_date_field button").click();
+    expect('.o_persian_day[data-date="2024-03-19"]').toHaveAttribute("disabled");
+    expect('.o_persian_day[data-date="2024-03-20"]').not.toHaveAttribute("disabled");
+
+    await fieldInput("date").edit("۱۴۰۲/۱۲/۲۹");
+    await fieldInput("date").press("Enter");
+    expect(".o_persian_date_field [role=alert]").toHaveCount(1);
+
+    await fieldInput("date").edit("۱۴۰۳/۰۱/۰۳");
+    await fieldInput("date").press("Enter");
+    await clickSave();
+    expect.verifySteps(["2024-03-22"]);
+});
+
+test("supports hiding time while preserving the stored datetime clock", async () => {
+    mockTimeZone(0);
+    CalendarEvent._records = [{ id: 1, datetime: "2024-03-20 09:30:00" }];
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].datetime);
+    });
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: `<form><field name="datetime" widget="persian_date"
+            options="{'show_time': false}"/></form>`,
+    });
+
+    expect(".o_persian_date_field input").toHaveValue("۱۴۰۳/۰۱/۰۱");
+    await fieldInput("datetime").edit("۱۴۰۳/۰۱/۰۲");
+    await fieldInput("datetime").press("Enter");
+    await clickSave();
+    expect.verifySteps(["2024-03-21 09:30:00"]);
+});
+
+test("supports seconds and enforces the configured time interval", async () => {
+    mockTimeZone(0);
+    CalendarEvent._records = [{ id: 1, datetime: "2024-03-20 09:30:45" }];
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].datetime);
+    });
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: `<form><field name="datetime" widget="persian_date"
+            options="{'show_seconds': true, 'rounding': 15}"/></form>`,
+    });
+
+    expect(".o_persian_date_field input").toHaveValue("۱۴۰۳/۰۱/۰۱ ۰۹:۳۰:۴۵");
+    await fieldInput("datetime").edit("۱۴۰۳/۰۱/۰۲ ۱۰:۱۷:۳۰");
+    await fieldInput("datetime").press("Enter");
+    expect(".o_persian_date_field [role=alert]").toHaveCount(1);
+
+    await fieldInput("datetime").edit("۱۴۰۳/۰۱/۰۲ ۱۰:۱۵:۳۰");
+    await fieldInput("datetime").press("Enter");
+    await clickSave();
+    expect.verifySteps(["2024-03-21 10:15:30"]);
+});
