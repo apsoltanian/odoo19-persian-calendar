@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fromGregorian, parseJalali, toGregorian, weekday } from "../persian_calendar/static/src/core/jalali.js";
+import { fromGregorian, parseJalali, toGregorian, weekday } from "../shamsi_calendar/static/src/core/jalali.js";
 
 test("calendar weekday convention starts on Saturday", () => {
     assert.equal(weekday(1403, 1, 1), 4);

@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ADDON = ROOT / "persian_calendar"
+ADDON = ROOT / "shamsi_calendar"
 
 
 class TestAddonStructure(unittest.TestCase):
@@ -17,9 +17,9 @@ class TestAddonStructure(unittest.TestCase):
         self.assertEqual(manifest["version"], "19.0.1.0.0")
         self.assertIn("web", manifest["depends"])
         assets = manifest["assets"]["web.assets_backend"]
-        self.assertIn("persian_calendar/static/src/fields/persian_date_field.js", assets)
-        self.assertIn("persian_calendar/static/src/fields/persian_date_field.xml", assets)
-        self.assertIn("persian_calendar/static/src/fields/persian_date_field.scss", assets)
+        self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.js", assets)
+        self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.xml", assets)
+        self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.scss", assets)
         for asset in assets:
             self.assertTrue((ROOT / asset).is_file(), asset)
 

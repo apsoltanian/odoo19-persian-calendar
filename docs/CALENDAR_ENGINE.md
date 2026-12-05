@@ -12,7 +12,7 @@ locale, browser calendar, system timezone, or current date.
 
 ## Public API
 
-The public API is exported from `persian_calendar.lib`:
+The public API is exported from `shamsi_calendar.lib`:
 
 - `JalaliDate(year, month, day)`
 - `GregorianDate(year, month, day)`

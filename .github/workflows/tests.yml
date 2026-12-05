@@ -34,13 +34,13 @@ jobs:
           npm --version
       - name: Compile Python sources
         working-directory: source
-        run: python -m compileall -q persian_calendar
+        run: python -m compileall -q shamsi_calendar
       - name: Run Python calendar tests
         working-directory: source
-        run: python -m unittest discover -s persian_calendar/tests -t . -v
+        run: python -m unittest discover -s shamsi_calendar/tests -t . -v
       - name: Validate Odoo field JavaScript syntax
         working-directory: source
-        run: node --check persian_calendar/static/src/fields/persian_date_field.js
+        run: node --check shamsi_calendar/static/src/fields/persian_date_field.js
       - name: Run JavaScript calendar tests
         working-directory: source
         run: npm run test:js
@@ -73,15 +73,15 @@ jobs:
       - name: Install addon in clean Odoo 19 database
         run: |
           docker run --rm --network host \
-            -v "$PWD/source/persian_calendar:/mnt/extra-addons/persian_calendar:ro" \
+            -v "$PWD/source/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
             --entrypoint odoo \
             odoo:19.0 \
               --db_host=127.0.0.1 \
               --db_port=5432 \
               --db_user=odoo \
               --db_password=odoo \
-              --database=persian_calendar_test \
+              --database=shamsi_calendar_test \
               --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
-              --init=persian_calendar \
+              --init=shamsi_calendar \
               --without-demo=all \
               --stop-after-init

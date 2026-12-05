@@ -2,7 +2,7 @@
 
 ## Identity
 - Display name: **Persian Calendar**
-- Technical addon: `persian_calendar`
+- Technical addon: `shamsi_calendar`
 - Target: Odoo 19
 - First stable release: 1.0.0 (addon version `19.0.1.0.0`)
 - Development branch: `develop`; stable branch: `main`

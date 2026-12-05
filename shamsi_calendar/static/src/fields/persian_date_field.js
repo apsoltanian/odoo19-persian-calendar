@@ -42,7 +42,7 @@ function gregorianDateTime(iso, current, isDatetime, time = "") {
 }
 
 export class PersianDateField extends Component {
-    static template = "persian_calendar.PersianDateField";
+    static template = "shamsi_calendar.PersianDateField";
     static props = { ...standardFieldProps };
 
     setup() {

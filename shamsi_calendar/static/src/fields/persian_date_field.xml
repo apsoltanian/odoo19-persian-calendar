@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
-    <t t-name="persian_calendar.PersianDateField">
+    <t t-name="shamsi_calendar.PersianDateField">
         <div class="o_persian_date_field position-relative">
             <t t-if="props.readonly">
                 <span t-esc="displayValue"/>

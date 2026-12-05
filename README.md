@@ -2,7 +2,7 @@
 
 A native Persian (Jalali) calendar experience for Odoo 19.
 
-The technical addon name is `persian_calendar`; the user-facing name is **Persian Calendar**.
+The technical addon name is `shamsi_calendar`; the user-facing name is **Persian Calendar**.
 
 **Status:** Development — not production-ready. The first stable release will be **1.0.0** (Odoo addon version `19.0.1.0.0`). Development happens on `develop`; `main` is reserved for stable releases.
 
@@ -31,7 +31,7 @@ Odoo's native `Date` and `Datetime` values remain in their canonical Gregorian r
 
 ## Development
 
-Addon source: `persian_calendar/`
+Addon source: `shamsi_calendar/`
 
 - [Project scope](docs/PROJECT_SCOPE.md)
 - [Architecture](docs/ARCHITECTURE.md)
