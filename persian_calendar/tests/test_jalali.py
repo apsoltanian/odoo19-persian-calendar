@@ -14,6 +14,10 @@ from ..lib.jalali import (
     is_leap_year,
     is_valid_date,
     month_length,
+    format_jalali,
+    parse_jalali,
+    to_latin_digits,
+    to_persian_digits,
     to_gregorian,
     weekday,
 )
@@ -61,6 +65,18 @@ class TestJalaliCalendar(unittest.TestCase):
             jalali = from_gregorian(current)
             self.assertEqual(to_gregorian(jalali.year, jalali.month, jalali.day).to_date(), current)
             current = date.fromordinal(current.toordinal() + 1)
+
+    def test_text_formatting_and_parsing(self):
+        self.assertEqual(format_jalali(1403, 1, 1), "۱۴۰۳/۰۱/۰۱")
+        self.assertEqual(format_jalali(1403, 1, 1, persian_digits=False), "1403/01/01")
+        self.assertEqual(to_persian_digits("1403/01/01"), "۱۴۰۳/۰۱/۰۱")
+        self.assertEqual(to_latin_digits("۱۴۰۳/٠١/۰۱"), "1403/01/01")
+        self.assertEqual(parse_jalali("۱۴۰۳/۰۱/۰۱"), GregorianDate(2024, 3, 20))
+        self.assertEqual(parse_jalali("1404-01-01"), GregorianDate(2025, 3, 21))
+        with self.assertRaises(ValueError):
+            parse_jalali("۱۴۰۴/۱۲/۳۰")
+        with self.assertRaises(ValueError):
+            parse_jalali("not a date")
 
     def test_supported_year_bounds(self):
         self.assertTrue(is_valid_date(MIN_JALALI_YEAR, 1, 1))
