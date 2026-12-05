@@ -31,6 +31,14 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn('registry.category("fields").add("persian_date"', source)
         self.assertIn('supportedTypes: ["date", "datetime"]', source)
         self.assertIn("record.update", source)
+        self.assertIn('adjusted.hour !== hour || adjusted.minute !== minute', source)
+        self.assertIn('parts.length > (this.isDatetime ? 2 : 1)', source)
+
+    def test_calendar_keeps_focus_when_using_picker_controls(self):
+        template = (ADDON / "static/src/fields/persian_date_field.xml").read_text(encoding="utf-8")
+        self.assertIn('t-on-mousedown.prevent=""', template)
+        self.assertIn('role="dialog"', template)
+        self.assertIn('role="grid"', template)
 
 
 if __name__ == "__main__":
