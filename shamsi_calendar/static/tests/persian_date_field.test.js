@@ -1,7 +1,7 @@
 import { expect, mockTimeZone, test } from "@odoo/hoot";
-import { contains } from "@odoo/hoot-dom";
 import {
     clickSave,
+    contains,
     defineModels,
     fieldInput,
     fields,
