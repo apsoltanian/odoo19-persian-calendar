@@ -185,7 +185,10 @@ def from_gregorian(year: int | date, month: int | None = None, day: int | None =
         offset += 179
         if leap == 1:
             offset += 1
-    return JalaliDate(jy, 7 + _div(offset, 30), _mod(offset, 30) + 1)
+    result = JalaliDate(jy, 7 + _div(offset, 30), _mod(offset, 30) + 1)
+    if not is_valid_date(result.year, result.month, result.day):
+        raise ValueError("Gregorian date is outside the supported Jalali range")
+    return result
 
 
 def weekday(year: int, month: int, day: int) -> int:
