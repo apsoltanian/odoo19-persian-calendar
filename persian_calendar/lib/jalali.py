@@ -99,6 +99,8 @@ def is_leap_year(year: int) -> bool:
 
 def month_length(year: int, month: int) -> int:
     """Return the number of days in a Jalali month."""
+    # Validate the year even for months whose length does not depend on leap status.
+    _jal_cal(year)
     if isinstance(month, bool) or not isinstance(month, int):
         raise TypeError("Jalali month must be an integer")
     if not 1 <= month <= 12:
