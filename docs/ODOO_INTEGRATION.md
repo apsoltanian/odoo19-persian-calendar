@@ -40,3 +40,17 @@ must be rejected or handled explicitly rather than silently converted.
 The repository CI checks Python unit tests, JavaScript calendar tests, addon
 manifest/assets, QWeb XML well-formedness, and JavaScript syntax. A passing CI run
 does not replace an Odoo 19 installation test or browser-level HOOT test.
+
+
+## Frontend tests
+
+The Jalali field's browser-level unit tests use Odoo 19 HOOT and live under
+`shamsi_calendar/static/tests/`. The addon registers them in
+`web.assets_unit_tests`; after installing the addon on an Odoo 19 test database,
+open `/web/tests` while logged in and filter for `persian_date_field`.
+
+The suite covers Gregorian-to-Jalali rendering, month navigation, day selection,
+Jalali text entry, Gregorian persistence, and invalid-date feedback. The regular
+CI syntax-checks these test modules and installs the addon, but those steps do not
+execute the HOOT browser suite; a browser-runner job is still required before
+claiming browser behavior is CI-verified.
