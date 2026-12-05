@@ -1,0 +1,190 @@
+/** @odoo-module **/
+
+import { Component, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
+import { registry } from "@web/core/registry";
+import { standardFieldProps } from "@web/views/fields/standard_field_props";
+import { DateTime } from "luxon";
+import {
+    formatJalali,
+    fromGregorian,
+    parseJalali,
+    toGregorian,
+    weekday,
+} from "../core/jalali";
+
+const MONTHS = [
+    "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+    "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
+];
+const WEEKDAYS = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+
+function isoDate(year, month, day) {
+    return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function gregorianDateTime(iso, current, isDatetime) {
+    const [year, month, day] = iso.split("-").map(Number);
+    if (isDatetime && current?.isValid) {
+        return current.set({ year, month, day });
+    }
+    return DateTime.fromISO(iso, { zone: current?.zoneName || "local" }).startOf("day");
+}
+
+export class PersianDateField extends Component {
+    static template = "persian_calendar.PersianDateField";
+    static props = { ...standardFieldProps };
+
+    setup() {
+        const value = this.value;
+        const initial = value?.isValid
+            ? fromGregorian(value.year, value.month, value.day)
+            : fromGregorian(DateTime.local().year, DateTime.local().month, DateTime.local().day);
+        this.state = useState({
+            open: false,
+            year: initial.year,
+            month: initial.month,
+            draft: value?.isValid ? this.formatValue(value) : "",
+            error: "",
+        });
+    }
+
+    get value() {
+        return this.props.record.data[this.props.name] || false;
+    }
+
+    get isDatetime() {
+        return this.props.record.fields?.[this.props.name]?.type === "datetime";
+    }
+
+    formatValue(value) {
+        const date = formatJalali(
+            fromGregorian(value.year, value.month, value.day).year,
+            fromGregorian(value.year, value.month, value.day).month,
+            fromGregorian(value.year, value.month, value.day).day
+        );
+        return this.isDatetime ? `${date} ${value.toFormat("HH:mm")}` : date;
+    }
+
+    get displayValue() {
+        return this.value?.isValid ? this.formatValue(this.value) : "";
+    }
+
+    get monthName() {
+        return MONTHS[this.state.month - 1];
+    }
+
+    get weekdays() {
+        return WEEKDAYS;
+    }
+
+    get days() {
+        const first = toGregorian(this.state.year, this.state.month, 1);
+        const offset = weekday(this.state.year, this.state.month, 1);
+        const start = new Date(Date.UTC(first.year, first.month - 1, first.day - offset));
+        const selected = this.value?.isValid
+            ? fromGregorian(this.value.year, this.value.month, this.value.day)
+            : null;
+        const result = [];
+        for (let index = 0; index < 42; index++) {
+            const current = new Date(start.getTime() + index * 86400000);
+            const g = {
+                year: current.getUTCFullYear(),
+                month: current.getUTCMonth() + 1,
+                day: current.getUTCDate(),
+            };
+            let j;
+            try {
+                j = fromGregorian(g.year, g.month, g.day);
+            } catch {
+                j = null;
+            }
+            result.push({
+                key: isoDate(g.year, g.month, g.day),
+                label: j ? String(j.day) : "",
+                inMonth: j?.year === this.state.year && j?.month === this.state.month,
+                selected: Boolean(j && selected && j.year === selected.year && j.month === selected.month && j.day === selected.day),
+                disabled: !j,
+                iso: isoDate(g.year, g.month, g.day),
+            });
+        }
+        return result;
+    }
+
+    onInput(ev) {
+        this.state.draft = ev.target.value;
+        this.state.error = "";
+    }
+
+    async applyDraft() {
+        if (this.props.readonly) return;
+        try {
+            const datePart = this.state.draft.trim().split(/\s+/)[0];
+            const iso = parseJalali(datePart);
+            const next = gregorianDateTime(iso, this.value, this.isDatetime);
+            await this.props.record.update({ [this.props.name]: next });
+            this.state.error = "";
+            this.state.open = false;
+        } catch {
+            this.state.error = _t("Enter a valid Jalali date, for example ۱۴۰۳/۰۱/۰۱.");
+        }
+    }
+
+    onKeydown(ev) {
+        if (ev.key === "Enter") {
+            ev.preventDefault();
+            this.applyDraft();
+        } else if (ev.key === "Escape") {
+            this.state.open = false;
+        }
+    }
+
+    changeMonth(delta) {
+        let year = this.state.year;
+        let month = this.state.month + delta;
+        if (month < 1) {
+            month = 12;
+            year--;
+        } else if (month > 12) {
+            month = 1;
+            year++;
+        }
+        try {
+            toGregorian(year, month, 1);
+            this.state.year = year;
+            this.state.month = month;
+        } catch {
+            // Keep the current month when the calendar engine's supported range is reached.
+        }
+    }
+
+    async selectDay(day) {
+        if (day.disabled || this.props.readonly) return;
+        const current = this.value;
+        const next = gregorianDateTime(day.iso, current, this.isDatetime);
+        await this.props.record.update({ [this.props.name]: next });
+        this.state.draft = this.formatValue(next);
+        this.state.open = false;
+        this.state.error = "";
+    }
+
+    togglePicker() {
+        if (this.props.readonly) return;
+        this.state.open = !this.state.open;
+        if (this.state.open) {
+            const value = this.value || DateTime.local();
+            const j = fromGregorian(value.year, value.month, value.day);
+            this.state.year = j.year;
+            this.state.month = j.month;
+            this.state.draft = this.formatValue(value);
+        }
+    }
+}
+
+export const persianDateField = {
+    component: PersianDateField,
+    displayName: _t("Persian Date"),
+    supportedTypes: ["date", "datetime"],
+};
+
+registry.category("fields").add("persian_date", persianDateField);
