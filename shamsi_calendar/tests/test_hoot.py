@@ -10,7 +10,13 @@ except ModuleNotFoundError:
 
 if odoo is not None:
     import odoo.tests
-    from odoo.addons.web.tests.test_js import HOOTCommon, unit_test_error_checker
+    from odoo.addons.web.tests.test_js import HOOTCommon
+
+    def hoot_error_checker(message):
+        if "[HOOT]" in message:
+            lowered = message.lower()
+            return "failed" in lowered or "error" in lowered
+        return True
 
     @odoo.tests.tagged("post_install", "-at_install")
     class TestPersianCalendarHOOT(HOOTCommon):
@@ -24,7 +30,7 @@ if odoo is not None:
                 "",
                 "",
                 login="admin",
-                timeout=3600,
+                timeout=300,
                 success_signal="[HOOT] Test suite succeeded",
-                error_checker=unit_test_error_checker,
+                error_checker=hoot_error_checker,
             )
