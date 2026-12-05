@@ -15,14 +15,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Download source archive
-        env:
-          SOURCE_REF: ${{ github.sha }}
-        run: |
-          mkdir -p source
-          curl --fail --location --retry 3 \
-            "https://api.github.com/repos/apsoltanian/odoo19-persian-calendar/tarball/${SOURCE_REF}" \
-            | tar -xz --strip-components=1 -C source
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -35,34 +27,25 @@ jobs:
       - name: Vendor official jalaali-js package
         run: |
           npm pack jalaali-js@2.0.1 --pack-destination /tmp
-          mkdir -p /tmp/jalaali-package source/shamsi_calendar/static/lib
+          mkdir -p /tmp/jalaali-package shamsi_calendar/static/lib
           tar -xzf /tmp/jalaali-js-2.0.1.tgz -C /tmp/jalaali-package package/dist/index.js package/LICENSE
-          printf '/** @odoo-module **/\\n' > source/shamsi_calendar/static/lib/jalaali.js
-          cat /tmp/jalaali-package/package/dist/index.js >> source/shamsi_calendar/static/lib/jalaali.js
-          cp /tmp/jalaali-package/package/LICENSE source/shamsi_calendar/static/lib/JALAALI-JS-LICENSE
+          printf '/** @odoo-module **/\\n' > shamsi_calendar/static/lib/jalaali.js
+          cat /tmp/jalaali-package/package/dist/index.js >> shamsi_calendar/static/lib/jalaali.js
+          cp /tmp/jalaali-package/package/LICENSE shamsi_calendar/static/lib/JALAALI-JS-LICENSE
       - name: Compile Python sources
-        working-directory: source
         run: python -m compileall -q shamsi_calendar
       - name: Run Python calendar tests
-        working-directory: source
         run: python -m unittest discover -s shamsi_calendar/tests -t . -v
-      - name: Validate Odoo JavaScript syntax
-        working-directory: source
+      - name: Validate JavaScript syntax
         run: |
+          node --check shamsi_calendar/static/lib/jalaali.js
           node --check shamsi_calendar/static/src/core/jalali.js
           node --check shamsi_calendar/static/src/fields/persian_date_field.js
       - name: Run JavaScript calendar tests
-        working-directory: source
-        run: |
-          cp shamsi_calendar/static/lib/jalaali.js /tmp/jalaali.mjs
-          sed -i '1{/^\\/\\*\\* @odoo-module \\*\\*\\//d;}' /tmp/jalaali.mjs
-          node --test tests-js/*.test.js
+        run: npm run test:js
       - name: Commit generated upstream vendor files
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         run: |
-          mkdir -p shamsi_calendar/static/lib
-          cp source/shamsi_calendar/static/lib/jalaali.js shamsi_calendar/static/lib/jalaali.js
-          cp source/shamsi_calendar/static/lib/JALAALI-JS-LICENSE shamsi_calendar/static/lib/JALAALI-JS-LICENSE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add shamsi_calendar/static/lib/jalaali.js shamsi_calendar/static/lib/JALAALI-JS-LICENSE
@@ -88,14 +71,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - name: Download source archive
-        env:
-          SOURCE_REF: ${{ github.sha }}
-        run: |
-          mkdir -p source
-          curl --fail --location --retry 3 \
-            "https://api.github.com/repos/apsoltanian/odoo19-persian-calendar/tarball/${SOURCE_REF}" \
-            | tar -xz --strip-components=1 -C source
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -103,15 +80,15 @@ jobs:
       - name: Vendor official jalaali-js package
         run: |
           npm pack jalaali-js@2.0.1 --pack-destination /tmp
-          mkdir -p /tmp/jalaali-package source/shamsi_calendar/static/lib
+          mkdir -p /tmp/jalaali-package shamsi_calendar/static/lib
           tar -xzf /tmp/jalaali-js-2.0.1.tgz -C /tmp/jalaali-package package/dist/index.js package/LICENSE
-          printf '/** @odoo-module **/\\n' > source/shamsi_calendar/static/lib/jalaali.js
-          cat /tmp/jalaali-package/package/dist/index.js >> source/shamsi_calendar/static/lib/jalaali.js
-          cp /tmp/jalaali-package/package/LICENSE source/shamsi_calendar/static/lib/JALAALI-JS-LICENSE
+          printf '/** @odoo-module **/\\n' > shamsi_calendar/static/lib/jalaali.js
+          cat /tmp/jalaali-package/package/dist/index.js >> shamsi_calendar/static/lib/jalaali.js
+          cp /tmp/jalaali-package/package/LICENSE shamsi_calendar/static/lib/JALAALI-JS-LICENSE
       - name: Install addon in clean Odoo 19 database
         run: |
           docker run --rm --network host \
-            -v "$PWD/source/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
+            -v "$PWD/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
             --entrypoint odoo \
             odoo:19.0 \
               --db_host=127.0.0.1 \
