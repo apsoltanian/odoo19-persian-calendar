@@ -15,7 +15,7 @@ The technical addon name is `shamsi_calendar`; the user-facing name is **Persian
 - Standard Odoo Calendar View uses Jalali month navigation, Persian day numbers, and Jalali week/day headers; Gregorian view remains available through `calendar_gregorian`.
 - Standard search date filters expose Jalali month, season/quarter, and year periods while sending Gregorian Date/Datetime domains to the ORM.
 
-- CI runs Python/JavaScript checks, a clean Odoo 19 install, and 16 HOOT browser tests (40 assertions) in headless Chrome.
+- CI runs Python/JavaScript checks, a clean Odoo 19 install, and 20 HOOT browser tests (57 assertions) in headless Chrome.
 
 The field widget is currently opt-in. Add `widget="persian_date"` to a Date or Datetime field in a view. See [Odoo integration instructions](docs/ODOO_INTEGRATION.md).
 
