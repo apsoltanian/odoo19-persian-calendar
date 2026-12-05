@@ -12,7 +12,7 @@ import {
     toLatinDigits,
     toPersianDigits,
     weekday,
-} from "../persian_calendar/static/src/core/jalali.js";
+} from "../shamsi_calendar/static/src/core/jalali.js";
 
 test("known Nowruz conversions", () => {
     assert.deepEqual(fromGregorian(2024, 3, 20), { year: 1403, month: 1, day: 1 });
