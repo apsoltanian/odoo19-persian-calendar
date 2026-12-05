@@ -21,7 +21,11 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.xml", assets)
         self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.scss", assets)
         for asset in assets:
-            self.assertTrue((ROOT / asset).is_file(), asset)
+            if any(wildcard in asset for wildcard in "*?["):
+                matches = [path for path in ROOT.glob(asset) if path.is_file()]
+                self.assertTrue(matches, asset)
+            else:
+                self.assertTrue((ROOT / asset).is_file(), asset)
 
     def test_qweb_template_is_well_formed(self):
         ET.parse(ADDON / "static/src/fields/persian_date_field.xml")
