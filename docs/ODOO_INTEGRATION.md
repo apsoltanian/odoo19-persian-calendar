@@ -51,7 +51,7 @@ open `/web/tests` while logged in and filter for `persian_date_field`.
 
 The suite covers Gregorian-to-Jalali rendering, month navigation, day selection,
 Jalali Date and DateTime text entry, Gregorian persistence, preservation of the
-datetime clock when selecting a new day, and invalid-date feedback. The regular
-CI syntax-checks these test modules and installs the addon, but those steps do not
-execute the HOOT browser suite; a browser-runner job is still required before
-claiming browser behavior is CI-verified.
+datetime clock when selecting a new day, daylight-saving gaps, and positive/negative
+timezone day boundaries. CI runs this suite in headless Chrome against a clean Odoo 19
+database; the job requires the HOOT success signal, so a skipped browser run cannot
+be reported as a passing test.
