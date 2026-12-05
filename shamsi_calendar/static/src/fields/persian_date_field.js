@@ -343,7 +343,6 @@ const supportedOptionNames = new Set([
     "rounding",
     "show_time",
     "show_seconds",
-    "placeholder_field",
 ]);
 
 export const persianDateField = {
@@ -359,6 +358,8 @@ export const persianDateField = {
         delete props.startDateField;
         delete props.endDateField;
         delete props.alwaysRange;
+        delete props.minPrecision;
+        delete props.maxPrecision;
         if (fieldInfo.placeholder instanceof DateTime) {
             props.placeholder = fieldInfo.placeholder;
         }
