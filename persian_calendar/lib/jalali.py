@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+import re
 from typing import Final
 
 MIN_JALALI_YEAR: Final = -61
@@ -233,3 +234,54 @@ def _jdn_to_jalali(jdn: int) -> JalaliDate:
     if not is_valid_date(result.year, result.month, result.day):
         raise ValueError("Date is outside the supported Jalali range")
     return result
+
+
+_PERSIAN_DIGITS: Final = "۰۱۲۳۴۵۶۷۸۹"
+_ARABIC_DIGITS: Final = "٠١٢٣٤٥٦٧٨٩"
+
+
+def to_persian_digits(value: object) -> str:
+    """Replace ASCII digits with Persian digits in any display value."""
+    return str(value).translate(str.maketrans("0123456789", _PERSIAN_DIGITS))
+
+
+def to_latin_digits(value: object) -> str:
+    """Normalize Persian and Arabic-Indic digits to ASCII digits."""
+    translation = str.maketrans(
+        _PERSIAN_DIGITS + _ARABIC_DIGITS,
+        "0123456789" + "0123456789",
+    )
+    return str(value).translate(translation)
+
+
+def format_jalali(
+    year: int,
+    month: int,
+    day: int,
+    *,
+    persian_digits: bool = True,
+    separator: str = "/",
+) -> str:
+    """Format a validated Jalali date as YYYY/MM/DD."""
+    if separator not in ("/", "-"):
+        raise ValueError("separator must be '/' or '-'")
+    if not is_valid_date(year, month, day):
+        raise ValueError("Invalid Jalali date")
+    result = f"{year:04d}{separator}{month:02d}{separator}{day:02d}"
+    return to_persian_digits(result) if persian_digits else result
+
+
+def parse_jalali(value: str) -> GregorianDate:
+    """Parse a Jalali date string and return its canonical Gregorian date.
+
+    Accepted forms are YYYY/MM/DD and YYYY-MM-DD. Persian, Arabic-Indic,
+    and ASCII digits are accepted.
+    """
+    if not isinstance(value, str):
+        raise TypeError("Jalali date input must be a string")
+    normalized = to_latin_digits(value).strip()
+    match = re.fullmatch(r"(\d{1,4})[/-](\d{1,2})[/-](\d{1,2})", normalized)
+    if not match:
+        raise ValueError("Use a Jalali date such as ۱۴۰۳/۰۱/۰۱")
+    year, month, day = map(int, match.groups())
+    return to_gregorian(year, month, day)
