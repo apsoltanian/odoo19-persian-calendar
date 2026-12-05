@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { fromGregorian, monthLength, toPersianDigits } from "./jalali";
+import { fromGregorian, monthLength, toPersianDigits } from "./jalali.js";
 
 export const JALALI_MONTH_NAMES = [
     "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
