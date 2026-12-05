@@ -21,7 +21,7 @@ Odoo's native `Date` and `Datetime` values remain in their canonical Gregorian r
 
 ## Development
 
-Addon source: `addons/persian_calendar/`
+Addon source: `persian_calendar/`
 
 - [Project scope](docs/PROJECT_SCOPE.md)
 - [Architecture](docs/ARCHITECTURE.md)
