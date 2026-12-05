@@ -1,3 +1,6 @@
+/** @odoo-module **/
+
+import "../src/search/jalali_date_filter";
 import { expect, test } from "@odoo/hoot";
 import { queryAllTexts } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
