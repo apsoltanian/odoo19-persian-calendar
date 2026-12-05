@@ -67,8 +67,8 @@ test("selecting a Jalali month creates its Gregorian date domain", () => {
 
     const domain = model._getDateFilterDomain(searchItem, ["year-1", "month-1"]);
     const serialized = JSON.stringify(domain.toList());
-    expect(serialized).toContain("2024-02-20");
-    expect(serialized).toContain("2024-03-19");
+    expect(serialized.includes("2024-02-20")).toBe(true);
+    expect(serialized.includes("2024-03-19")).toBe(true);
 });
 
 test("Jalali quarter and custom search periods preserve their domains", () => {
