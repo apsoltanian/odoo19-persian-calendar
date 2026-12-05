@@ -30,13 +30,24 @@ function gregorianDateTime(iso, current, isDatetime, time = "") {
     let next = isDatetime && current?.isValid
         ? current.set({ year, month, day })
         : DateTime.fromISO(iso, { zone: current?.zoneName || "local" }).startOf("day");
+    if (!next.isValid) {
+        throw new RangeError("Invalid date or datetime");
+    }
     if (isDatetime && time) {
         time = toLatinDigits(time);
         const match = time.match(/^(\d{1,2}):(\d{2})$/);
         if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
             throw new RangeError("Invalid time");
         }
-        next = next.set({ hour: Number(match[1]), minute: Number(match[2]), second: 0, millisecond: 0 });
+        const hour = Number(match[1]);
+        const minute = Number(match[2]);
+        const adjusted = next.set({ hour, minute, second: 0, millisecond: 0 });
+        // Luxon normalizes wall times inside a DST gap. Reject such nonexistent
+        // local times instead of silently changing the time the user entered.
+        if (!adjusted.isValid || adjusted.hour !== hour || adjusted.minute !== minute) {
+            throw new RangeError("The entered local time does not exist");
+        }
+        next = adjusted;
     }
     return next;
 }
@@ -138,7 +149,11 @@ export class PersianDateField extends Component {
             return;
         }
         try {
-            const [datePart, timePart = ""] = draft.split(/\s+/);
+            const parts = draft.split(/\s+/);
+            if (parts.length > (this.isDatetime ? 2 : 1)) {
+                throw new RangeError("Unexpected date/time input");
+            }
+            const [datePart, timePart = ""] = parts;
             const iso = parseJalali(datePart);
             const next = gregorianDateTime(iso, this.value, this.isDatetime, timePart);
             await this.props.record.update({ [this.props.name]: next });
