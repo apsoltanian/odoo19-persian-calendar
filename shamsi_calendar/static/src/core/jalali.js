@@ -13,7 +13,7 @@ import {
     isValidJalaaliDate,
     isLeapJalaaliYear,
     jalaaliMonthLength,
-} from "../../lib/jalaali";
+} from "../../lib/jalaali.js";
 
 export { MIN_JALAALI_YEAR, MAX_JALAALI_YEAR };
 
