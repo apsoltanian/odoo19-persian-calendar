@@ -28,8 +28,8 @@ function makeSearchModel() {
         fieldName: "date_order",
         fieldType: "date",
         domain: new Domain([]),
-        defaultGeneratorIds: ["month", "year"],
-        optionsParams: structuredClone(optionsParams),
+        defaultGeneratorIds: ["month"],
+        optionsParams: { ...optionsParams },
     };
     const model = Object.create(SearchModel.prototype);
     model.referenceMoment = referenceMoment;
