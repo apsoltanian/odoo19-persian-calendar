@@ -36,9 +36,9 @@ class TestAddonStructure(unittest.TestCase):
 
     def test_calendar_keeps_focus_when_using_picker_controls(self):
         template = (ADDON / "static/src/fields/persian_date_field.xml").read_text(encoding="utf-8")
-        self.assertIn('t-on-mousedown.prevent=""', template)
+        self.assertIn('t-on-mousedown.prevent="() => {}"', template)
         self.assertIn('role="dialog"', template)
-        self.assertIn('role="grid"', template)
+        self.assertIn('role="group"', template)
 
 
 if __name__ == "__main__":
