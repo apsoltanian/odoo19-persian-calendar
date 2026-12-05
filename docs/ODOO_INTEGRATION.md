@@ -14,7 +14,7 @@ The widget provides:
 - Jalali date entry using Persian, Arabic, or Latin digits.
 - A Saturday-first Jalali month grid with month navigation.
 - Date and datetime support; datetime values retain the existing local time unless
-  a new `HH:mm` value is entered after the date.
+  a new `HH:mm` or configured `HH:mm:ss` value is entered after the date.
 - Read-only Jalali display.
 - Calendar controls remain clickable while the text input loses focus.
 - Datetime input accepts local `HH:mm` or, when `show_seconds` is enabled, `HH:mm:ss`
@@ -53,8 +53,8 @@ authored Gregorian domains are not converted by this integration.
 
 The Date/Datetime field widget remains opt-in; it does not yet replace Odoo's default
 `date`, `datetime`, or `daterange` widgets globally. Date-range fields, precision options,
-search filters, imports/exports, and report rendering require dedicated integration and
-regression tests before they can be enabled by default.
+Jalali date grouping, the custom filter editor's date picker, imports/exports, and report
+rendering still require dedicated integration and regression tests.
 
 The pure calendar engine supports Jalali years -61 through 3177. Odoo date values
 outside the corresponding conversion range are not supported by this engine and
@@ -69,13 +69,14 @@ and browser-level HOOT tests in headless Chrome.
 
 ## Frontend tests
 
-The Jalali field and Calendar View browser tests use Odoo 19 HOOT and live under
+The Jalali field, Calendar View, and Search date-filter browser tests use Odoo 19 HOOT and live under
 `shamsi_calendar/static/tests/`. The addon registers them in
 `web.assets_unit_tests`; after installing the addon on an Odoo 19 test database,
 open `/web/tests` while logged in and filter for `@shamsi_calendar`.
 
-The suite currently contains 16 browser tests and 40 assertions. It covers Gregorian-to-Jalali
+The suite currently contains 20 browser tests and 57 assertions. It covers Gregorian-to-Jalali
 rendering, Jalali month/week/day navigation, Persian day numbers, event placement,
 Jalali Date and DateTime text entry, Gregorian persistence, min/max bounds, time rounding,
-show-time/show-seconds options, DST gaps, and positive/negative timezone day boundaries. CI runs the suite in headless Chrome against a clean Odoo 19
+show-time/show-seconds options, DST gaps, positive/negative timezone day boundaries,
+Jalali search month/quarter/year options, and Gregorian search-domain boundaries. CI runs the suite in headless Chrome against a clean Odoo 19
 database and requires the HOOT success signal.
