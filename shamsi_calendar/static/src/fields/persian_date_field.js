@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useEffect, useId, useRef, useState } from "@odoo/owl";
+import { Component, useEffect, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { deserializeDate, deserializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
@@ -18,6 +18,7 @@ import {
 } from "../core/jalali";
 
 const { DateTime } = luxon;
+let nextPickerId = 0;
 const MONTHS = [
     "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
     "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
@@ -99,7 +100,7 @@ export class PersianDateField extends Component {
     setup() {
         this.inputRef = useRef("input");
         this.pickerRef = useRef("picker");
-        this.pickerId = useId();
+        this.pickerId = `o_persian_date_picker_${++nextPickerId}`;
         this.wasOpen = false;
         const value = this.value;
         const now = DateTime.local();
