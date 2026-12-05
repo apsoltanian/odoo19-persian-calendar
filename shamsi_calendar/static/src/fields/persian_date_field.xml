@@ -44,6 +44,7 @@
                             <button type="button"
                                 class="o_persian_day"
                                 t-att-class="{'o_outside_month': !day.inMonth, 'o_selected': day.selected}"
+                                t-att-data-date="day.iso"
                                 t-att-disabled="day.disabled"
                                 t-on-click="() => this.selectDay(day)">
                                 <t t-esc="day.label"/>
