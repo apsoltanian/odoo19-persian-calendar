@@ -6,6 +6,11 @@ import { fromGregorian, toGregorian, monthLength } from "../core/jalali";
 const { DateTime } = luxon;
 
 export class PersianCalendarModel extends CalendarModel {
+    setup(params, services) {
+        super.setup(params, services);
+        this.meta.firstDayOfWeek = 6;
+    }
+
     get firstDayOfWeek() {
         // FullCalendar uses 0=Sunday ... 6=Saturday.
         return 6;
