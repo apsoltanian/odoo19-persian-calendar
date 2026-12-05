@@ -33,6 +33,11 @@ function gregorianDateTime(iso, current, isDatetime, time = "") {
     if (!next.isValid) {
         throw new RangeError("Invalid date or datetime");
     }
+    if (isDatetime && current?.isValid && !time &&
+        (next.hour !== current.hour || next.minute !== current.minute ||
+            next.second !== current.second || next.millisecond !== current.millisecond)) {
+        throw new RangeError("The selected date does not contain the current local time");
+    }
     if (isDatetime && time) {
         time = toLatinDigits(time);
         const match = time.match(/^(\d{1,2}):(\d{2})$/);
@@ -159,8 +164,10 @@ export class PersianDateField extends Component {
             await this.props.record.update({ [this.props.name]: next });
             this.state.error = "";
             this.state.open = false;
-        } catch {
-            this.state.error = _t("Enter a valid Jalali date, for example ۱۴۰۳/۰۱/۰۱.");
+        } catch (error) {
+            this.state.error = error.message === "The selected date does not contain the current local time"
+                ? _t("This date cannot preserve the current local time. Enter a different time.")
+                : _t("Enter a valid Jalali date, for example ۱۴۰۳/۰۱/۰۱.");
         }
     }
 
@@ -194,7 +201,15 @@ export class PersianDateField extends Component {
 
     async selectDay(day) {
         if (day.disabled || this.props.readonly) return;
-        const next = gregorianDateTime(day.iso, this.value, this.isDatetime);
+        let next;
+        try {
+            next = gregorianDateTime(day.iso, this.value, this.isDatetime);
+        } catch (error) {
+            this.state.error = error.message === "The selected date does not contain the current local time"
+                ? _t("This date cannot preserve the current local time. Enter a different time.")
+                : _t("Enter a valid Jalali date and time.");
+            return;
+        }
         await this.props.record.update({ [this.props.name]: next });
         this.state.draft = this.formatValue(next);
         this.state.open = false;
