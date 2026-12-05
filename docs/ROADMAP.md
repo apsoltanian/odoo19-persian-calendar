@@ -21,7 +21,8 @@ All development takes place on `develop`. `main` is reserved for stable releases
 - [x] Implement Saturday-first Jalali month grid and month navigation.
 - [x] Complete timezone-safe Datetime handling and regression tests.
 - [ ] Add keyboard navigation and accessibility coverage.
-- [ ] Add range, min/max, precision, and other native field-option compatibility.
+- [x] Add min/max bounds, future-date warnings, time rounding, and show-time/show-seconds options.
+- [ ] Add date-range fields, precision options, and remaining native field-option compatibility.
 - [ ] Integrate the widget as the default Date/Datetime experience (after regression coverage).
 
 ## Phase 3 — Cross-application coverage
