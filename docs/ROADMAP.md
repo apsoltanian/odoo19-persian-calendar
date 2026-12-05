@@ -11,9 +11,9 @@ All development takes place on `develop`. `main` is reserved for stable releases
 
 ## Phase 1 — Calendar core
 - [ ] Select and document algorithm provenance.
-- [ ] Implement conversion and validation APIs.
-- [ ] Add independent reference fixtures and boundary tests.
-- [ ] Verify leap-year and weekday behavior independently.
+- [x] Implement conversion and validation APIs.
+- [ ] Add independent authoritative reference fixtures and boundary tests.
+- [ ] Verify leap-year and weekday behavior independently against official fixtures.
 
 ## Phase 2 — Odoo 19 integration
 - [ ] Inspect Odoo 19 date/datetime field and calendar implementations.
