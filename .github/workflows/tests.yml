@@ -74,6 +74,10 @@ jobs:
         run: |
           docker run --rm --network host \
             -v "$PWD/source/persian_calendar:/mnt/extra-addons/persian_calendar:ro" \
+            -e HOST=127.0.0.1 \
+            -e PORT=5432 \
+            -e USER=odoo \
+            -e PASSWORD=odoo \
             odoo:19.0 \
             odoo \
               --db_host=127.0.0.1 \
