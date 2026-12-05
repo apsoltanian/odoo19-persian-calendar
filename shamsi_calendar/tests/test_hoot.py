@@ -35,12 +35,12 @@ if odoo is not None:
                     success_signal="[HOOT] Test suite succeeded",
                     error_checker=hoot_error_checker,
                 )
-            except AssertionError:
+            except Exception as error:
                 from pathlib import Path
 
-                chrome_logs = sorted(
-                    Path("/tmp/odoo_tests/shamsi_calendar_test/chrome_logs").glob("chrome_log_*")
-                )
+                print(f"HOOT browser_js raised: {error!r}")
+                chrome_logs = sorted(Path("/tmp/odoo_tests").glob("**/chrome_log_*"))
+                print(f"Chrome diagnostic files: {[str(path) for path in chrome_logs]}")
                 if chrome_logs:
-                    print(chrome_logs[-1].read_text(encoding="utf-8", errors="replace")[-20000:])
+                    print(chrome_logs[-1].read_text(encoding="utf-8", errors="replace")[-30000:])
                 raise
