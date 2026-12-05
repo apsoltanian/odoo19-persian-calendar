@@ -7,29 +7,32 @@ All development takes place on `develop`. `main` is reserved for stable releases
 - [x] Establish project scope and compatibility policy.
 - [x] Record architecture and release acceptance criteria.
 - [ ] Add contribution, security, and support documentation.
-- [ ] Add CI for Python, JavaScript, and addon structure.
+- [x] Add CI for Python, JavaScript, and addon structure.
 
 ## Phase 1 — Calendar core
-- [ ] Select and document algorithm provenance.
+- [x] Select and document algorithm provenance.
 - [x] Implement conversion and validation APIs.
 - [ ] Add independent authoritative reference fixtures and boundary tests.
 - [ ] Verify leap-year and weekday behavior independently against official fixtures.
 
 ## Phase 2 — Odoo 19 integration
-- [ ] Inspect Odoo 19 date/datetime field and calendar implementations.
-- [ ] Implement Jalali date input and display.
-- [ ] Implement timezone-safe Datetime behavior.
-- [ ] Implement Jalali calendar navigation and event positioning.
-- [ ] Add keyboard, accessibility, and localization coverage.
+- [x] Inspect Odoo 19 Date/Datetime field registry and field component.
+- [x] Implement opt-in Jalali Date/Datetime input and display widget.
+- [x] Implement Saturday-first Jalali month grid and month navigation.
+- [ ] Complete timezone-safe Datetime handling and regression tests.
+- [ ] Add keyboard navigation and accessibility coverage.
+- [ ] Add range, min/max, precision, and other native field-option compatibility.
+- [ ] Integrate the widget as the default Date/Datetime experience (after regression coverage).
 
 ## Phase 3 — Cross-application coverage
+- [ ] Jalali Calendar View navigation and event positioning.
 - [ ] Search and date filters.
 - [ ] Import and export.
 - [ ] Reports and printable documents.
 - [ ] Standard Odoo applications regression matrix.
 
 ## Phase 4 — Stabilization
-- [ ] Install/upgrade/uninstall tests.
+- [ ] Install/upgrade/uninstall tests against Odoo 19.
 - [ ] Browser and end-to-end regression suite.
 - [ ] Performance and compatibility review.
 - [ ] Complete user and developer documentation.
