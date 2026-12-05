@@ -1,0 +1,52 @@
+.o_persian_date_field {
+    min-width: 10rem;
+
+    .o_persian_date_picker {
+        position: absolute;
+        z-index: 1050;
+        inset-inline-start: 0;
+        top: 100%;
+        width: 18rem;
+    }
+
+    .o_persian_date_grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 2px;
+        text-align: center;
+    }
+
+    .o_persian_weekday {
+        padding: 0.35rem 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--o-gray-600);
+    }
+
+    .o_persian_day {
+        border: 0;
+        border-radius: 0.25rem;
+        min-height: 2rem;
+        background: transparent;
+        color: inherit;
+
+        &:hover:not(:disabled) {
+            background: var(--o-action);
+            color: white;
+        }
+
+        &.o_outside_month {
+            opacity: 0.45;
+        }
+
+        &.o_selected {
+            background: var(--o-brand-primary);
+            color: white;
+            font-weight: 700;
+        }
+
+        &:disabled {
+            opacity: 0.25;
+        }
+    }
+}
