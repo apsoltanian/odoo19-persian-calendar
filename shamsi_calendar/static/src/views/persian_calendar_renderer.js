@@ -10,6 +10,7 @@ export class PersianCalendarCommonRenderer extends CalendarCommonRenderer {
     get options() {
         const options = super.options;
         const isMonth = this.props.model.scale === "month";
+        options.weekNumbers = false;
 
         options.dayCellContent = ({ date }) => {
             const value = DateTime.fromJSDate(date, isMonth ? { zone: "UTC" } : {});
