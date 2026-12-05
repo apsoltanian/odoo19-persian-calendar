@@ -8,6 +8,7 @@ from ..lib.jalali import (
     MAX_JALALI_YEAR,
     MIN_JALALI_YEAR,
     JalaliDate,
+    GregorianDate,
     add_days,
     from_gregorian,
     is_leap_year,
@@ -20,9 +21,7 @@ from ..lib.jalali import (
 
 class TestJalaliCalendar(unittest.TestCase):
     def test_known_conversions(self):
-        self.assertEqual(to_gregorian(1395, 1, 23), (date(2016, 4, 11) and __import__(
-            "persian_calendar.lib.jalali", fromlist=["GregorianDate"]
-        ).GregorianDate(2016, 4, 11)))
+        self.assertEqual(to_gregorian(1395, 1, 23), GregorianDate(2016, 4, 11))
         self.assertEqual(from_gregorian(date(2024, 3, 20)), JalaliDate(1403, 1, 1))
         self.assertEqual(from_gregorian(date(2025, 3, 21)), JalaliDate(1404, 1, 1))
         self.assertEqual(from_gregorian(date(2026, 3, 21)), JalaliDate(1405, 1, 1))
@@ -46,7 +45,7 @@ class TestJalaliCalendar(unittest.TestCase):
 
     def test_weekday_is_saturday_based(self):
         self.assertEqual(weekday(1403, 1, 1), 4)  # Wednesday
-        self.assertEqual(weekday(1404, 1, 1), 0)  # Saturday
+        self.assertEqual(weekday(1404, 1, 1), 6)  # Friday
 
     def test_day_arithmetic(self):
         self.assertEqual(add_days(JalaliDate(1403, 1, 1), 30), JalaliDate(1403, 1, 31))
