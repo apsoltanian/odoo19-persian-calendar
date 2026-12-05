@@ -4,6 +4,7 @@ import { mockDate } from "@odoo/hoot-mock";
 import {
     getFacetTexts,
     mountWithSearch,
+    toggleMenuItem,
     toggleMenuItemOption,
     toggleSearchBarMenu,
 } from "@web/../tests/web_test_helpers";
@@ -21,14 +22,15 @@ test("search date filters show Jalali periods and query Jalali month boundaries"
         searchMenuTypes: ["filter"],
         searchViewArch: `
             <search>
-                <filter string="Date" name="date_field" date="date_field"/>
+                <filter string="Date" name="date_field" date="date_field" default_period="month-2"/>
             </search>
         `,
         context: { search_default_date_field: true },
     });
 
     await toggleSearchBarMenu();
-    expect(queryAllTexts`.o_item_option`).toEqual([
+    await toggleMenuItem("Date");
+    expect(queryAllTexts`.o-dropdown--menu .o_item_option`).toEqual([
         "فروردین", "اسفند", "بهمن",
         "زمستان", "پاییز", "تابستان", "بهار",
         "۱۴۰۳", "۱۴۰۲", "۱۴۰۱",
