@@ -29,7 +29,7 @@ jobs:
           npm pack jalaali-js@2.0.1 --pack-destination /tmp
           mkdir -p /tmp/jalaali-package shamsi_calendar/static/lib
           tar -xzf /tmp/jalaali-js-2.0.1.tgz -C /tmp/jalaali-package package/dist/index.js package/LICENSE
-          printf '/** @odoo-module **/\\n' > shamsi_calendar/static/lib/jalaali.js
+          printf '/** @odoo-module **/\n' > shamsi_calendar/static/lib/jalaali.js
           cat /tmp/jalaali-package/package/dist/index.js >> shamsi_calendar/static/lib/jalaali.js
           cp /tmp/jalaali-package/package/LICENSE shamsi_calendar/static/lib/JALAALI-JS-LICENSE
       - name: Compile Python sources
@@ -82,7 +82,7 @@ jobs:
           npm pack jalaali-js@2.0.1 --pack-destination /tmp
           mkdir -p /tmp/jalaali-package shamsi_calendar/static/lib
           tar -xzf /tmp/jalaali-js-2.0.1.tgz -C /tmp/jalaali-package package/dist/index.js package/LICENSE
-          printf '/** @odoo-module **/\\n' > shamsi_calendar/static/lib/jalaali.js
+          printf '/** @odoo-module **/\n' > shamsi_calendar/static/lib/jalaali.js
           cat /tmp/jalaali-package/package/dist/index.js >> shamsi_calendar/static/lib/jalaali.js
           cp /tmp/jalaali-package/package/LICENSE shamsi_calendar/static/lib/JALAALI-JS-LICENSE
       - name: Install addon in clean Odoo 19 database
