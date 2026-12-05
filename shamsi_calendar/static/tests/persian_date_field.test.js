@@ -129,3 +129,29 @@ test("selecting a Jalali day preserves the existing datetime clock", async () =>
 
     expect.verifySteps(["2024-04-20 09:30:00"]);
 });
+
+test("rejects a nonexistent local datetime during the daylight-saving transition", async () => {
+    mockTimeZone("Europe/Berlin");
+    CalendarEvent._records = [{ id: 1, datetime: "2024-03-30 01:30:00" }];
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].datetime);
+    });
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: '<form><field name="datetime" widget="persian_date"/></form>',
+    });
+
+    expect(".o_persian_date_field input").toHaveValue("۱۴۰۳/۰۱/۱۱ ۰۲:۳۰");
+    await fieldInput("datetime").edit("۱۴۰۳/۰۱/۱۲");
+    await fieldInput("datetime").press("Enter");
+    expect(".o_persian_date_field [role=alert]").toHaveCount(1);
+
+    await fieldInput("datetime").edit("۱۴۰۳/۰۱/۱۲ ۰۳:۳۰");
+    await fieldInput("datetime").press("Enter");
+    expect(".o_persian_date_field [role=alert]").toHaveCount(0);
+    await clickSave();
+
+    expect.verifySteps(["2024-03-31 01:30:00"]);
+});
