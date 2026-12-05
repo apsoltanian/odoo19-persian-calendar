@@ -29,7 +29,7 @@ function gregorianDateTime(iso, current, isDatetime, time = "") {
         ? current.set({ year, month, day })
         : DateTime.fromISO(iso, { zone: current?.zoneName || "local" }).startOf("day");
     if (isDatetime && time) {
-        const match = time.match(/^(\\d{1,2}):(\\d{2})$/);
+        const match = time.match(/^(\d{1,2}):(\d{2})$/);
         if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
             throw new RangeError("Invalid time");
         }
