@@ -1,0 +1,74 @@
+# Copyright (C) Persian Calendar contributors
+# License LGPL-3.0-or-later
+"""Regression tests for the standalone calendar engine."""
+import unittest
+from datetime import date
+
+from ..lib.jalali import (
+    MAX_JALALI_YEAR,
+    MIN_JALALI_YEAR,
+    JalaliDate,
+    add_days,
+    from_gregorian,
+    is_leap_year,
+    is_valid_date,
+    month_length,
+    to_gregorian,
+    weekday,
+)
+
+
+class TestJalaliCalendar(unittest.TestCase):
+    def test_known_conversions(self):
+        self.assertEqual(to_gregorian(1395, 1, 23), (date(2016, 4, 11) and __import__(
+            "persian_calendar.lib.jalali", fromlist=["GregorianDate"]
+        ).GregorianDate(2016, 4, 11)))
+        self.assertEqual(from_gregorian(date(2024, 3, 20)), JalaliDate(1403, 1, 1))
+        self.assertEqual(from_gregorian(date(2025, 3, 21)), JalaliDate(1404, 1, 1))
+        self.assertEqual(from_gregorian(date(2026, 3, 21)), JalaliDate(1405, 1, 1))
+
+    def test_leap_year_and_month_lengths(self):
+        self.assertTrue(is_leap_year(1395))
+        self.assertFalse(is_leap_year(1394))
+        self.assertEqual(month_length(1403, 12), 30)
+        self.assertEqual(month_length(1404, 12), 29)
+        self.assertEqual([month_length(1404, m) for m in range(1, 13)],
+                         [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29])
+
+    def test_validation(self):
+        self.assertTrue(is_valid_date(1403, 12, 30))
+        self.assertFalse(is_valid_date(1404, 12, 30))
+        self.assertFalse(is_valid_date(1404, 13, 1))
+        self.assertFalse(is_valid_date(1404, 1, 0))
+        self.assertFalse(is_valid_date(True, 1, 1))
+        with self.assertRaises(ValueError):
+            to_gregorian(1404, 12, 30)
+
+    def test_weekday_is_saturday_based(self):
+        self.assertEqual(weekday(1403, 1, 1), 4)  # Wednesday
+        self.assertEqual(weekday(1404, 1, 1), 0)  # Saturday
+
+    def test_day_arithmetic(self):
+        self.assertEqual(add_days(JalaliDate(1403, 1, 1), 30), JalaliDate(1403, 1, 31))
+        self.assertEqual(add_days(JalaliDate(1403, 1, 31), 1), JalaliDate(1403, 2, 1))
+        self.assertEqual(add_days(JalaliDate(1404, 12, 29), 1), JalaliDate(1405, 1, 1))
+        self.assertEqual(add_days(JalaliDate(1403, 1, 1), -1), JalaliDate(1402, 12, 29))
+
+    def test_round_trip_gregorian_range(self):
+        # Exhaustive daily round-trip over a broad modern range.
+        current = date(1800, 1, 1)
+        end = date(2257, 1, 1)
+        while current < end:
+            jalali = from_gregorian(current)
+            self.assertEqual(to_gregorian(jalali.year, jalali.month, jalali.day).to_date(), current)
+            current = date.fromordinal(current.toordinal() + 1)
+
+    def test_supported_year_bounds(self):
+        self.assertTrue(is_valid_date(MIN_JALALI_YEAR, 1, 1))
+        self.assertTrue(is_valid_date(MAX_JALALI_YEAR, 12, month_length(MAX_JALALI_YEAR, 12)))
+        self.assertFalse(is_valid_date(MIN_JALALI_YEAR - 1, 1, 1))
+        self.assertFalse(is_valid_date(MAX_JALALI_YEAR + 1, 1, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()
