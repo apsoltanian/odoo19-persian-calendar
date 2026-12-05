@@ -14,7 +14,8 @@ export class PersianCalendarCommonRenderer extends CalendarCommonRenderer {
         options.weekNumbers = false;
 
         options.dayCellContent = ({ date }) => {
-            const value = DateTime.fromJSDate(date);
+            const zone = this.props.model.date?.zoneName || luxon.Settings.defaultZone.name;
+            const value = DateTime.fromJSDate(date, { zone });
             const jalali = fromGregorian(value.year, value.month, value.day);
             return { html: toPersianDigits(jalali.day) };
         };
@@ -43,7 +44,8 @@ export class PersianCalendarCommonRenderer extends CalendarCommonRenderer {
     }
 
     headerTemplateProps(date) {
-        const value = DateTime.fromJSDate(date).setLocale(luxon.Settings.defaultLocale);
+        const zone = this.props.model.date?.zoneName || luxon.Settings.defaultZone.name;
+        const value = DateTime.fromJSDate(date, { zone }).setLocale(luxon.Settings.defaultLocale);
         return {
             weekdayShort: value.toFormat("ccc"),
             weekdayLong: value.toFormat("cccc"),
