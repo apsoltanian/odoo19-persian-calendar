@@ -34,6 +34,9 @@ test("renders Gregorian date as Jalali", async () => {
 
 test("calendar stays open while navigating and selecting a day", async () => {
     CalendarEvent._records = [{ id: 1, date: "2024-03-20" }];
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].date);
+    });
     await mountView({
         type: "form",
         resModel: "calendar.event",
@@ -50,6 +53,8 @@ test("calendar stays open while navigating and selecting a day", async () => {
     await contains(".o_persian_day:not(.o_outside_month)").click();
     expect(".o_persian_date_field input").toHaveValue("۱۴۰۳/۰۲/۰۱");
     expect(".o_persian_date_picker").toHaveCount(0);
+    await clickSave();
+    expect.verifySteps(["2024-04-20"]);
 });
 
 test("accepts Jalali input and saves the canonical Gregorian date", async () => {
