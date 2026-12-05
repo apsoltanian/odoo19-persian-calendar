@@ -66,7 +66,8 @@ export function monthLength(year, month) {
 
 export function isValidDate(year, month, day) {
     try {
-        return Number.isInteger(day) && day >= 1 && day <= monthLength(year, month);
+        return Number.isInteger(year) && year >= MIN_JALALI_YEAR && year <= MAX_JALALI_YEAR &&
+            Number.isInteger(day) && day >= 1 && day <= monthLength(year, month);
     } catch {
         return false;
     }
