@@ -23,6 +23,8 @@ Odoo's native `Date` and `Datetime` values remain in their canonical Gregorian r
 
 Addon source: `persian_calendar/`
 
+The standalone Jalali engine is available in Python and JavaScript. Automated Python regression tests run in GitHub Actions.
+
 - [Project scope](docs/PROJECT_SCOPE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
