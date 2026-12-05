@@ -23,13 +23,24 @@ The widget provides:
 - Native Odoo/Luxon values are written back to the record; database and ORM values
   remain canonical Gregorian.
 
+## Calendar View
+
+The addon registers a Jalali implementation for the standard Odoo `calendar` view:
+- Month navigation advances by Jalali months.
+- Month grids begin on Saturday and show Persian day numbers.
+- Week and day scales use Jalali headers and Persian day labels.
+- Standard calendar events continue to use native Gregorian Date/Datetime values.
+- The Gregorian mini date picker and year scale are hidden until Persian-aware versions are available.
+
+The original Gregorian implementation remains available under the `calendar_gregorian`
+view registry key for diagnostics and compatibility.
+
 ## Important scope boundary
 
-This is an opt-in field widget in the current development milestone. It does not
-replace Odoo's default `date`, `datetime`, or `daterange` widgets globally.
-Range fields, min/max field options, calendar view navigation, search filters,
-imports/exports, and report rendering require dedicated integration and regression
-tests before they can be enabled by default.
+The Date/Datetime field widget remains opt-in; it does not yet replace Odoo's default
+`date`, `datetime`, or `daterange` widgets globally. Range fields, min/max field options,
+search filters, imports/exports, and report rendering require dedicated integration
+and regression tests before they can be enabled by default.
 
 The pure calendar engine supports Jalali years -61 through 3177. Odoo date values
 outside the corresponding conversion range are not supported by this engine and
@@ -38,20 +49,19 @@ must be rejected or handled explicitly rather than silently converted.
 ## Validation
 
 The repository CI checks Python unit tests, JavaScript calendar tests, addon
-manifest/assets, QWeb XML well-formedness, and JavaScript syntax. A passing CI run
-does not replace an Odoo 19 installation test or browser-level HOOT test.
+manifest/assets, QWeb XML well-formedness, JavaScript syntax, clean Odoo 19 installation,
+and browser-level HOOT tests in headless Chrome.
 
 
 ## Frontend tests
 
-The Jalali field's browser-level unit tests use Odoo 19 HOOT and live under
+The Jalali field and Calendar View browser tests use Odoo 19 HOOT and live under
 `shamsi_calendar/static/tests/`. The addon registers them in
 `web.assets_unit_tests`; after installing the addon on an Odoo 19 test database,
-open `/web/tests` while logged in and filter for `persian_date_field`.
+open `/web/tests` while logged in and filter for `@shamsi_calendar`.
 
-The suite covers Gregorian-to-Jalali rendering, month navigation, day selection,
-Jalali Date and DateTime text entry, Gregorian persistence, preservation of the
-datetime clock when selecting a new day, daylight-saving gaps, and positive/negative
-timezone day boundaries. CI runs this suite in headless Chrome against a clean Odoo 19
-database; the job requires the HOOT success signal, so a skipped browser run cannot
-be reported as a passing test.
+The suite currently contains 13 browser tests and 31 assertions. It covers Gregorian-to-Jalali
+rendering, Jalali month/week/day navigation, Persian day numbers, event placement,
+Jalali Date and DateTime text entry, Gregorian persistence, DST gaps, and positive/negative
+timezone day boundaries. CI runs the suite in headless Chrome against a clean Odoo 19
+database and requires the HOOT success signal.
