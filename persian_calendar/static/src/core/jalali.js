@@ -106,10 +106,13 @@ export function toGregorian(year, month, day) {
 }
 
 export function fromGregorian(gy, gm, gd) {
-    // Validate the Gregorian tuple without constructing a timezone-sensitive Date.
-    const check = new Date(Date.UTC(gy, gm - 1, gd));
-    if (!Number.isInteger(gy) || check.getUTCFullYear() !== gy ||
-        check.getUTCMonth() !== gm - 1 || check.getUTCDate() !== gd) {
+    // Validate arithmetically: Date.UTC remaps years 0..99 to 1900..1999.
+    if (![gy, gm, gd].every(Number.isInteger) || gm < 1 || gm > 12 || gd < 1) {
+        throw new RangeError("Invalid Gregorian date");
+    }
+    const leap = gy % 4 === 0 && (gy % 100 !== 0 || gy % 400 === 0);
+    const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (gd > monthDays[gm - 1]) {
         throw new RangeError("Invalid Gregorian date");
     }
     const jdn = gregorianToJdn(gy, gm, gd);
