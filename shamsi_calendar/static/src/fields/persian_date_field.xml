@@ -11,7 +11,7 @@
                         t-att-value="state.draft"
                         t-att-placeholder="placeholderText"
                         t-att-required="props.required"
-                        t-att-aria-invalid="Boolean(state.error)"
+                        t-att-aria-invalid="state.error ? 'true' : 'false'"
                         t-on-input="onInput"
                         t-on-blur="applyDraft"
                         t-on-keydown="onKeydown"/>
