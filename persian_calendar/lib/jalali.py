@@ -169,6 +169,8 @@ def from_gregorian(year: int | date, month: int | None = None, day: int | None =
     else:
         if month is None or day is None:
             raise TypeError("month and day are required")
+        if any(isinstance(value, bool) or not isinstance(value, int) for value in (year, month, day)):
+            raise TypeError("Gregorian year, month, and day must be integers")
         try:
             date(year, month, day)
         except (TypeError, ValueError) as error:
