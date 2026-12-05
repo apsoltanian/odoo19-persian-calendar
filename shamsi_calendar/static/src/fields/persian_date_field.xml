@@ -9,10 +9,14 @@
                 <div class="input-group">
                     <input class="o_input" type="text" autocomplete="off"
                         t-att-value="state.draft"
-                        placeholder="۱۴۰۳/۰۱/۰۱"
+                        t-att-placeholder="placeholderText"
+                        t-att-required="props.required"
+                        t-att-aria-invalid="Boolean(state.error)"
                         t-on-input="onInput"
                         t-on-blur="applyDraft"
                         t-on-keydown="onKeydown"/>
+                    <i t-if="futureWarning" class="fa fa-exclamation-triangle text-warning ms-1"
+                        title="This date is in the future."/>
                     <button class="btn btn-secondary" type="button"
                         title="انتخاب تاریخ شمسی"
                         aria-label="انتخاب تاریخ شمسی"
