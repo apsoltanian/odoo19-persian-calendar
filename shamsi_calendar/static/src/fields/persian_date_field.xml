@@ -22,7 +22,7 @@
                 </div>
                 <div t-if="state.error" class="text-danger small mt-1" role="alert" t-esc="state.error"/>
                 <div t-if="state.open" class="o_persian_date_picker shadow bg-view border rounded p-2 mt-1"
-                    role="dialog" aria-label="تقویم شمسی" t-on-mousedown.prevent="">
+                    role="dialog" aria-label="تقویم شمسی" t-on-mousedown.prevent="() => {}">
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <button class="btn btn-sm btn-light" type="button" aria-label="ماه قبل" t-on-click="() => changeMonth(-1)">
                             <i class="fa fa-chevron-right"/>
@@ -32,7 +32,7 @@
                             <i class="fa fa-chevron-left"/>
                         </button>
                     </div>
-                    <div class="o_persian_date_grid" role="grid" aria-label="روزهای ماه">
+                    <div class="o_persian_date_grid" role="group" aria-label="روزهای ماه">
                         <t t-foreach="weekdays" t-as="weekdayName" t-key="weekdayName">
                             <span class="o_persian_weekday" role="columnheader" t-esc="weekdayName"/>
                         </t>
