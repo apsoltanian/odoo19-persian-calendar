@@ -11,19 +11,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download source archive
+        env:
+          SOURCE_REF: ${{ github.sha }}
         run: |
           mkdir -p source
           curl --fail --location --retry 3 \
-            https://api.github.com/repos/apsoltanian/odoo19-persian-calendar/tarball/develop \
+            "https://api.github.com/repos/apsoltanian/odoo19-persian-calendar/tarball/${SOURCE_REF}" \
             | tar -xz --strip-components=1 -C source
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
+          check-latest: true
+      - name: Show runtime versions
+        run: |
+          python --version
+          node --version
+          npm --version
       - name: Compile Python sources
         working-directory: source
         run: python -m compileall -q persian_calendar
