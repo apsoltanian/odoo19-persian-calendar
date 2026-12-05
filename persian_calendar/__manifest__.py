@@ -11,6 +11,9 @@
     "assets": {
         "web.assets_backend": [
             "persian_calendar/static/src/core/jalali.js",
+            "persian_calendar/static/src/fields/persian_date_field.js",
+            "persian_calendar/static/src/fields/persian_date_field.xml",
+            "persian_calendar/static/src/fields/persian_date_field.scss",
         ],
     },
     "installable": True,
