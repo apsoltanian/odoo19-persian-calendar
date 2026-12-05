@@ -8,7 +8,11 @@
     "website": "https://github.com/apsoltanian/odoo19-persian-calendar",
     "depends": ["base", "web"],
     "data": [],
-    "assets": {},
+    "assets": {
+        "web.assets_backend": [
+            "persian_calendar/static/src/core/jalali.js",
+        ],
+    },
     "installable": True,
     "application": False,
     "auto_install": False,
