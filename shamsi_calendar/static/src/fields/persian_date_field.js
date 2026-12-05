@@ -93,6 +93,7 @@ export class PersianDateField extends Component {
     };
 
     setup() {
+        console.log("[PersianDateField] setup:start", this.props.name, this.props.record.fields?.[this.props.name], this.props.rounding, this.props.showTime, this.props.showSeconds);
         const value = this.value;
         const now = DateTime.local();
         const initial = value?.isValid
@@ -105,6 +106,7 @@ export class PersianDateField extends Component {
             draft: value?.isValid ? this.formatValue(value) : "",
             error: "",
         });
+        console.log("[PersianDateField] setup:done", value?.toISO?.(), this.state.draft);
     }
 
     get value() {
@@ -134,6 +136,7 @@ export class PersianDateField extends Component {
     }
 
     get placeholderText() {
+        console.log("[PersianDateField] placeholder", this.props.placeholder, DateTime);
         if (this.props.placeholder instanceof DateTime) {
             return this.formatValue(this.props.placeholder);
         }
@@ -170,6 +173,7 @@ export class PersianDateField extends Component {
     }
 
     get futureWarning() {
+        console.log("[PersianDateField] futureWarning", this.props.warnFuture, this.value);
         return Boolean(
             this.props.warnFuture &&
             this.value?.isValid &&
