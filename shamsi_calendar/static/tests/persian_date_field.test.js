@@ -160,3 +160,29 @@ test("rejects a nonexistent local datetime during the daylight-saving transition
 
     expect.verifySteps(["2024-03-31 01:30:00"]);
 });
+
+test("datetime display follows a positive-offset timezone across midnight", async () => {
+    mockTimeZone("Pacific/Kiritimati");
+    CalendarEvent._records = [{ id: 1, datetime: "2024-03-20 12:30:00" }];
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: '<form><field name="datetime" widget="persian_date"/></form>',
+    });
+
+    expect(".o_persian_date_field input").toHaveValue("۱۴۰۳/۰۱/۰۲ ۰۲:۳۰");
+});
+
+test("datetime display follows a negative-offset timezone across midnight", async () => {
+    mockTimeZone("America/Adak");
+    CalendarEvent._records = [{ id: 1, datetime: "2024-03-20 01:30:00" }];
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: '<form><field name="datetime" widget="persian_date"/></form>',
+    });
+
+    expect(".o_persian_date_field input").toHaveValue("۱۴۰۲/۱۲/۲۹ ۱۶:۳۰");
+});
