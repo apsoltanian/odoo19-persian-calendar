@@ -2,8 +2,10 @@
 
 import { Component, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { deserializeDate, deserializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
+import { dateTimeField } from "@web/views/fields/datetime/datetime_field";
 import {
     formatJalali,
     fromGregorian,
@@ -25,7 +27,7 @@ function isoDate(year, month, day) {
     return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function gregorianDateTime(iso, current, isDatetime, time = "") {
+function gregorianDateTime(iso, current, isDatetime, time = "", options = {}) {
     const [year, month, day] = iso.split("-").map(Number);
     let next = isDatetime && current?.isValid
         ? current.set({ year, month, day })
@@ -39,17 +41,30 @@ function gregorianDateTime(iso, current, isDatetime, time = "") {
         throw new RangeError("The selected date does not contain the current local time");
     }
     if (isDatetime && time) {
+        if (!options.showTime) {
+            throw new RangeError("Time entry is disabled");
+        }
         time = toLatinDigits(time);
-        const match = time.match(/^(\d{1,2}):(\d{2})$/);
-        if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
+        const pattern = options.showSeconds
+            ? /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+            : /^(\d{1,2}):(\d{2})$/;
+        const match = time.match(pattern);
+        if (!match) {
             throw new RangeError("Invalid time");
         }
         const hour = Number(match[1]);
         const minute = Number(match[2]);
-        const adjusted = next.set({ hour, minute, second: 0, millisecond: 0 });
-        // Luxon normalizes wall times inside a DST gap. Reject such nonexistent
-        // local times instead of silently changing the time the user entered.
-        if (!adjusted.isValid || adjusted.hour !== hour || adjusted.minute !== minute) {
+        const second = Number(match[3] || 0);
+        if (hour > 23 || minute > 59 || second > 59) {
+            throw new RangeError("Invalid time");
+        }
+        const rounding = Number(options.rounding || 0);
+        if (rounding > 0 && minute % rounding !== 0) {
+            throw new RangeError("Time does not match the configured interval");
+        }
+        const adjusted = next.set({ hour, minute, second, millisecond: 0 });
+        if (!adjusted.isValid || adjusted.hour !== hour || adjusted.minute !== minute ||
+            adjusted.second !== second) {
             throw new RangeError("The entered local time does not exist");
         }
         next = adjusted;
@@ -59,7 +74,23 @@ function gregorianDateTime(iso, current, isDatetime, time = "") {
 
 export class PersianDateField extends Component {
     static template = "shamsi_calendar.PersianDateField";
-    static props = { ...standardFieldProps };
+    static props = {
+        ...standardFieldProps,
+        maxDate: { type: String, optional: true },
+        minDate: { type: String, optional: true },
+        placeholder: { type: [String, Object], optional: true },
+        required: { type: Boolean, optional: true },
+        rounding: { type: Number, optional: true },
+        warnFuture: { type: Boolean, optional: true },
+        showSeconds: { type: Boolean, optional: true },
+        showTime: { type: Boolean, optional: true },
+        numeric: { type: Boolean, optional: true },
+    };
+    static defaultProps = {
+        showSeconds: false,
+        showTime: true,
+        rounding: 5,
+    };
 
     setup() {
         const value = this.value;
@@ -84,14 +115,66 @@ export class PersianDateField extends Component {
         return this.props.record.fields?.[this.props.name]?.type === "datetime";
     }
 
+    get showTime() {
+        return this.isDatetime && this.props.showTime !== false;
+    }
+
     formatValue(value) {
         const jalali = fromGregorian(value.year, value.month, value.day);
         const date = formatJalali(jalali.year, jalali.month, jalali.day);
-        return this.isDatetime ? `${date} ${toPersianDigits(value.toFormat("HH:mm"))}` : date;
+        if (!this.showTime) {
+            return date;
+        }
+        const timeFormat = this.props.showSeconds ? "HH:mm:ss" : "HH:mm";
+        return `${date} ${toPersianDigits(value.toFormat(timeFormat))}`;
     }
 
     get displayValue() {
         return this.value?.isValid ? this.formatValue(this.value) : "";
+    }
+
+    get placeholderText() {
+        if (this.props.placeholder instanceof DateTime) {
+            return this.formatValue(this.props.placeholder);
+        }
+        return this.props.placeholder || (this.showTime ? "۱۴۰۳/۰۱/۰۱ ۰۰:۰۰" : "۱۴۰۳/۰۱/۰۱");
+    }
+
+    get minLimit() {
+        if (!this.props.minDate) return null;
+        return this.props.minDate === "today"
+            ? DateTime.local().startOf("day")
+            : this.isDatetime
+                ? deserializeDateTime(this.props.minDate)
+                : deserializeDate(this.props.minDate);
+    }
+
+    get maxLimit() {
+        if (!this.props.maxDate) return null;
+        return this.props.maxDate === "today"
+            ? DateTime.local().endOf("day")
+            : this.isDatetime
+                ? deserializeDateTime(this.props.maxDate)
+                : deserializeDate(this.props.maxDate);
+    }
+
+    validateRange(value) {
+        const min = this.minLimit;
+        const max = this.maxLimit;
+        if (min && value < min) {
+            throw new RangeError("Date is before the minimum");
+        }
+        if (max && value > max) {
+            throw new RangeError("Date is after the maximum");
+        }
+    }
+
+    get futureWarning() {
+        return Boolean(
+            this.props.warnFuture &&
+            this.value?.isValid &&
+            this.value > DateTime.local()
+        );
     }
 
     get monthName() {
@@ -113,6 +196,9 @@ export class PersianDateField extends Component {
         const selected = this.value?.isValid
             ? fromGregorian(this.value.year, this.value.month, this.value.day)
             : null;
+        const zone = this.value?.zoneName || DateTime.local().zoneName;
+        const min = this.minLimit;
+        const max = this.maxLimit;
         const result = [];
         for (let index = 0; index < 42; index++) {
             const current = new Date(start.getTime() + index * 86400000);
@@ -127,12 +213,19 @@ export class PersianDateField extends Component {
             } catch {
                 j = null;
             }
+            const candidate = DateTime.fromObject(g, { zone });
+            const beforeMin = min && (this.isDatetime
+                ? candidate.endOf("day") < min
+                : candidate.startOf("day") < min.startOf("day"));
+            const afterMax = max && (this.isDatetime
+                ? candidate.startOf("day") > max
+                : candidate.startOf("day") > max.startOf("day"));
             result.push({
                 key: isoDate(g.year, g.month, g.day),
                 label: j ? toPersianDigits(j.day) : "",
                 inMonth: j?.year === this.state.year && j?.month === this.state.month,
                 selected: Boolean(j && selected && j.year === selected.year && j.month === selected.month && j.day === selected.day),
-                disabled: !j,
+                disabled: !j || Boolean(beforeMin || afterMax),
                 iso: isoDate(g.year, g.month, g.day),
             });
         }
@@ -148,6 +241,10 @@ export class PersianDateField extends Component {
         if (this.props.readonly) return;
         const draft = this.state.draft.trim();
         if (!draft) {
+            if (this.props.required) {
+                this.state.error = _t("A date is required.");
+                return;
+            }
             await this.props.record.update({ [this.props.name]: false });
             this.state.error = "";
             this.state.open = false;
@@ -155,19 +252,24 @@ export class PersianDateField extends Component {
         }
         try {
             const parts = draft.split(/\s+/);
-            if (parts.length > (this.isDatetime ? 2 : 1)) {
+            if (parts.length > (this.showTime ? 2 : 1)) {
                 throw new RangeError("Unexpected date/time input");
             }
             const [datePart, timePart = ""] = parts;
             const iso = parseJalali(datePart);
-            const next = gregorianDateTime(iso, this.value, this.isDatetime, timePart);
+            const next = gregorianDateTime(iso, this.value, this.isDatetime, timePart, {
+                showTime: this.showTime,
+                showSeconds: this.props.showSeconds,
+                rounding: this.props.rounding,
+            });
+            this.validateRange(next);
             await this.props.record.update({ [this.props.name]: next });
             this.state.error = "";
             this.state.open = false;
         } catch (error) {
             this.state.error = error.message === "The selected date does not contain the current local time"
                 ? _t("This date cannot preserve the current local time. Enter a different time.")
-                : _t("Enter a valid Jalali date, for example ۱۴۰۳/۰۱/۰۱.");
+                : _t("Enter a valid Jalali date and time within the allowed range.");
         }
     }
 
@@ -203,11 +305,16 @@ export class PersianDateField extends Component {
         if (day.disabled || this.props.readonly) return;
         let next;
         try {
-            next = gregorianDateTime(day.iso, this.value, this.isDatetime);
+            next = gregorianDateTime(day.iso, this.value, this.isDatetime, "", {
+                showTime: this.showTime,
+                showSeconds: this.props.showSeconds,
+                rounding: this.props.rounding,
+            });
+            this.validateRange(next);
         } catch (error) {
             this.state.error = error.message === "The selected date does not contain the current local time"
                 ? _t("This date cannot preserve the current local time. Enter a different time.")
-                : _t("Enter a valid Jalali date and time.");
+                : _t("Choose a date within the allowed range.");
             return;
         }
         await this.props.record.update({ [this.props.name]: next });
@@ -229,10 +336,35 @@ export class PersianDateField extends Component {
     }
 }
 
+const supportedOptionNames = new Set([
+    "min_date",
+    "max_date",
+    "warn_future",
+    "rounding",
+    "show_time",
+    "show_seconds",
+    "placeholder_field",
+]);
+
 export const persianDateField = {
+    ...dateTimeField,
     component: PersianDateField,
     displayName: _t("Persian Date"),
     supportedTypes: ["date", "datetime"],
+    supportedOptions: dateTimeField.supportedOptions.filter((option) =>
+        supportedOptionNames.has(option.name)
+    ),
+    extractProps: (fieldInfo, dynamicInfo) => {
+        const props = dateTimeField.extractProps(fieldInfo, dynamicInfo);
+        delete props.startDateField;
+        delete props.endDateField;
+        delete props.alwaysRange;
+        if (fieldInfo.placeholder instanceof DateTime) {
+            props.placeholder = fieldInfo.placeholder;
+        }
+        return props;
+    },
+    fieldDependencies: () => [],
 };
 
 registry.category("fields").add("persian_date", persianDateField);
