@@ -25,12 +25,22 @@ if odoo is not None:
             # Run only this addon's HOOT suite, not the full web-client test bundle.
             self._test_params = [("+", "@shamsi_calendar")]
             self.hoot_filters = self.get_hoot_filters()
-            self.browser_js(
-                f"/web/tests?headless&loglevel=2&preset=desktop&timeout=15000{self.hoot_filters}",
-                "",
-                "",
-                login="admin",
-                timeout=300,
-                success_signal="[HOOT] Test suite succeeded",
-                error_checker=hoot_error_checker,
-            )
+            try:
+                self.browser_js(
+                    f"/web/tests?headless&loglevel=4&preset=desktop&timeout=15000{self.hoot_filters}",
+                    "",
+                    "",
+                    login="admin",
+                    timeout=300,
+                    success_signal="[HOOT] Test suite succeeded",
+                    error_checker=hoot_error_checker,
+                )
+            except AssertionError:
+                from pathlib import Path
+
+                chrome_logs = sorted(
+                    Path("/tmp/odoo_tests/shamsi_calendar_test/chrome_logs").glob("chrome_log_*.txt")
+                )
+                if chrome_logs:
+                    print(chrome_logs[-1].read_text(encoding="utf-8", errors="replace")[-20000:])
+                raise
