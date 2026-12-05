@@ -67,6 +67,13 @@ class TestJalaliCalendar(unittest.TestCase):
         self.assertTrue(is_valid_date(MAX_JALALI_YEAR, 12, month_length(MAX_JALALI_YEAR, 12)))
         self.assertFalse(is_valid_date(MIN_JALALI_YEAR - 1, 1, 1))
         self.assertFalse(is_valid_date(MAX_JALALI_YEAR + 1, 1, 1))
+        # Year bounds apply to every month, not only Esfand.
+        self.assertFalse(is_valid_date(MIN_JALALI_YEAR - 1, 6, 15))
+        self.assertFalse(is_valid_date(MAX_JALALI_YEAR + 1, 6, 15))
+        with self.assertRaises(ValueError):
+            month_length(MIN_JALALI_YEAR - 1, 1)
+        with self.assertRaises(ValueError):
+            month_length(MAX_JALALI_YEAR + 1, 1)
 
 
 if __name__ == "__main__":
