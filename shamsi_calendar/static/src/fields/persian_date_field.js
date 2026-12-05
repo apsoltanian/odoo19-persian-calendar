@@ -78,7 +78,7 @@ export class PersianDateField extends Component {
         ...standardFieldProps,
         maxDate: { type: String, optional: true },
         minDate: { type: String, optional: true },
-        placeholder: { type: [String, Object], optional: true },
+        placeholder: { type: String, optional: true },
         required: { type: Boolean, optional: true },
         rounding: { type: Number, optional: true },
         warnFuture: { type: Boolean, optional: true },
@@ -93,7 +93,6 @@ export class PersianDateField extends Component {
     };
 
     setup() {
-        console.log("[PersianDateField] setup:start", this.props.name, this.props.record.fields?.[this.props.name], this.props.rounding, this.props.showTime, this.props.showSeconds);
         const value = this.value;
         const now = DateTime.local();
         const initial = value?.isValid
@@ -106,7 +105,6 @@ export class PersianDateField extends Component {
             draft: value?.isValid ? this.formatValue(value) : "",
             error: "",
         });
-        console.log("[PersianDateField] setup:done", value?.toISO?.(), this.state.draft);
     }
 
     get value() {
@@ -136,10 +134,6 @@ export class PersianDateField extends Component {
     }
 
     get placeholderText() {
-        console.log("[PersianDateField] placeholder", this.props.placeholder, DateTime);
-        if (this.props.placeholder instanceof DateTime) {
-            return this.formatValue(this.props.placeholder);
-        }
         return this.props.placeholder || (this.showTime ? "۱۴۰۳/۰۱/۰۱ ۰۰:۰۰" : "۱۴۰۳/۰۱/۰۱");
     }
 
@@ -173,7 +167,6 @@ export class PersianDateField extends Component {
     }
 
     get futureWarning() {
-        console.log("[PersianDateField] futureWarning", this.props.warnFuture, this.value);
         return Boolean(
             this.props.warnFuture &&
             this.value?.isValid &&
@@ -365,7 +358,17 @@ export const persianDateField = {
         delete props.minPrecision;
         delete props.maxPrecision;
         if (fieldInfo.placeholder instanceof DateTime) {
-            props.placeholder = fieldInfo.placeholder;
+            const value = fieldInfo.placeholder;
+            const jalali = fromGregorian(value.year, value.month, value.day);
+            const date = formatJalali(jalali.year, jalali.month, jalali.day);
+            if (props.showTime && fieldInfo.type === "datetime") {
+                const timeFormat = props.showSeconds ? "HH:mm:ss" : "HH:mm";
+                props.placeholder = `${date} ${toPersianDigits(value.toFormat(timeFormat))}`;
+            } else {
+                props.placeholder = date;
+            }
+        } else if (typeof props.placeholder !== "string") {
+            props.placeholder = "";
         }
         return props;
     },
