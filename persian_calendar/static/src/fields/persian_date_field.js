@@ -9,6 +9,8 @@ import {
     fromGregorian,
     parseJalali,
     toGregorian,
+    toLatinDigits,
+    toPersianDigits,
     weekday,
 } from "../core/jalali";
 
@@ -68,7 +70,7 @@ export class PersianDateField extends Component {
     formatValue(value) {
         const jalali = fromGregorian(value.year, value.month, value.day);
         const date = formatJalali(jalali.year, jalali.month, jalali.day);
-        return this.isDatetime ? `${date} ${value.toFormat("HH:mm")}` : date;
+        return this.isDatetime ? `${date} ${toPersianDigits(value.toFormat("HH:mm"))}` : date;
     }
 
     get displayValue() {
@@ -77,6 +79,10 @@ export class PersianDateField extends Component {
 
     get monthName() {
         return MONTHS[this.state.month - 1];
+    }
+
+    get yearLabel() {
+        return toPersianDigits(this.state.year);
     }
 
     get weekdays() {
@@ -106,7 +112,7 @@ export class PersianDateField extends Component {
             }
             result.push({
                 key: isoDate(g.year, g.month, g.day),
-                label: j ? String(j.day) : "",
+                label: j ? toPersianDigits(j.day) : "",
                 inMonth: j?.year === this.state.year && j?.month === this.state.month,
                 selected: Boolean(j && selected && j.year === selected.year && j.month === selected.month && j.day === selected.day),
                 disabled: !j,
