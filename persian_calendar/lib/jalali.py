@@ -117,6 +117,8 @@ def is_valid_date(year: int, month: int, day: int) -> bool:
     try:
         if any(isinstance(v, bool) or not isinstance(v, int) for v in (year, month, day)):
             return False
+        if not MIN_JALALI_YEAR <= year <= MAX_JALALI_YEAR:
+            return False
         return 1 <= day <= month_length(year, month)
     except (TypeError, ValueError):
         return False
