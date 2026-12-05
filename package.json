@@ -1,0 +1,8 @@
+{
+  "name": "odoo19-persian-calendar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:js": "node --test tests-js/*.test.js"
+  }
+}
