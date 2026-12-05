@@ -4,7 +4,6 @@ import { Component, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-import { DateTime } from "luxon";
 import {
     formatJalali,
     fromGregorian,
@@ -13,6 +12,7 @@ import {
     weekday,
 } from "../core/jalali";
 
+const { DateTime } = luxon;
 const MONTHS = [
     "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
     "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
@@ -37,9 +37,10 @@ export class PersianDateField extends Component {
 
     setup() {
         const value = this.value;
+        const now = DateTime.local();
         const initial = value?.isValid
             ? fromGregorian(value.year, value.month, value.day)
-            : fromGregorian(DateTime.local().year, DateTime.local().month, DateTime.local().day);
+            : fromGregorian(now.year, now.month, now.day);
         this.state = useState({
             open: false,
             year: initial.year,
@@ -58,11 +59,8 @@ export class PersianDateField extends Component {
     }
 
     formatValue(value) {
-        const date = formatJalali(
-            fromGregorian(value.year, value.month, value.day).year,
-            fromGregorian(value.year, value.month, value.day).month,
-            fromGregorian(value.year, value.month, value.day).day
-        );
+        const jalali = fromGregorian(value.year, value.month, value.day);
+        const date = formatJalali(jalali.year, jalali.month, jalali.day);
         return this.isDatetime ? `${date} ${value.toFormat("HH:mm")}` : date;
     }
 
@@ -118,8 +116,15 @@ export class PersianDateField extends Component {
 
     async applyDraft() {
         if (this.props.readonly) return;
+        const draft = this.state.draft.trim();
+        if (!draft) {
+            await this.props.record.update({ [this.props.name]: false });
+            this.state.error = "";
+            this.state.open = false;
+            return;
+        }
         try {
-            const datePart = this.state.draft.trim().split(/\s+/)[0];
+            const datePart = draft.split(/\s+/)[0];
             const iso = parseJalali(datePart);
             const next = gregorianDateTime(iso, this.value, this.isDatetime);
             await this.props.record.update({ [this.props.name]: next });
@@ -160,8 +165,7 @@ export class PersianDateField extends Component {
 
     async selectDay(day) {
         if (day.disabled || this.props.readonly) return;
-        const current = this.value;
-        const next = gregorianDateTime(day.iso, current, this.isDatetime);
+        const next = gregorianDateTime(day.iso, this.value, this.isDatetime);
         await this.props.record.update({ [this.props.name]: next });
         this.state.draft = this.formatValue(next);
         this.state.open = false;
