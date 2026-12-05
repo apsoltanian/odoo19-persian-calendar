@@ -87,7 +87,7 @@ export function formatJalali(year, month, day, { persianDigits = true, separator
 /** Parse YYYY/MM/DD or YYYY-MM-DD Jalali input; returns canonical Gregorian ISO date. */
 export function parseJalali(value) {
     const normalized = toLatinDigits(value).trim();
-    const match = normalized.match(/^(\\d{1,4})[/-](\\d{1,2})[/-](\\d{1,2})$/);
+    const match = normalized.match(/^(\d{1,4})[/-](\d{1,2})[/-](\d{1,2})$/);
     if (!match) throw new RangeError("Use a Jalali date such as ۱۴۰۳/۰۱/۰۱");
     const [, y, m, d] = match;
     const gregorian = toGregorian(Number(y), Number(m), Number(d));
