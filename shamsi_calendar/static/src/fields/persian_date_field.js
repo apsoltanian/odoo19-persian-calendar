@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, useEffect, useId, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { deserializeDate, deserializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
@@ -9,6 +9,7 @@ import { dateTimeField } from "@web/views/fields/datetime/datetime_field";
 import {
     formatJalali,
     fromGregorian,
+    monthLength,
     parseJalali,
     toGregorian,
     toLatinDigits,
@@ -22,6 +23,9 @@ const MONTHS = [
     "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
 ];
 const WEEKDAYS = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+const WEEKDAYS_LONG = [
+    "شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه",
+];
 
 function isoDate(year, month, day) {
     return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -93,6 +97,10 @@ export class PersianDateField extends Component {
     };
 
     setup() {
+        this.inputRef = useRef("input");
+        this.pickerRef = useRef("picker");
+        this.pickerId = useId();
+        this.wasOpen = false;
         const value = this.value;
         const now = DateTime.local();
         const initial = value?.isValid
@@ -102,9 +110,24 @@ export class PersianDateField extends Component {
             open: false,
             year: initial.year,
             month: initial.month,
+            focusedDate: isoDate(value?.isValid ? value.year : now.year, value?.isValid ? value.month : now.month, value?.isValid ? value.day : now.day),
             draft: value?.isValid ? this.formatValue(value) : "",
             error: "",
         });
+        useEffect(
+            () => {
+                if (this.state.open) {
+                    this.wasOpen = true;
+                    this.pickerRef.el
+                        ?.querySelector(".o_persian_day[tabindex='0']:not(:disabled)")
+                        ?.focus();
+                } else if (this.wasOpen) {
+                    this.wasOpen = false;
+                    this.inputRef.el?.focus();
+                }
+            },
+            () => [this.state.open, this.state.focusedDate, this.state.month, this.state.year]
+        );
     }
 
     get value() {
@@ -186,6 +209,11 @@ export class PersianDateField extends Component {
         return WEEKDAYS;
     }
 
+    get dayRows() {
+        const days = this.days;
+        return Array.from({ length: 6 }, (_, index) => days.slice(index * 7, index * 7 + 7));
+    }
+
     get days() {
         const first = toGregorian(this.state.year, this.state.month, 1);
         const offset = weekday(this.state.year, this.state.month, 1);
@@ -224,6 +252,10 @@ export class PersianDateField extends Component {
                 selected: Boolean(j && selected && j.year === selected.year && j.month === selected.month && j.day === selected.day),
                 disabled: !j || Boolean(beforeMin || afterMax),
                 iso: isoDate(g.year, g.month, g.day),
+                tabIndex: isoDate(g.year, g.month, g.day) === this.state.focusedDate ? 0 : -1,
+                accessibleLabel: j
+                    ? `${WEEKDAYS_LONG[weekday(j.year, j.month, j.day)]} ${toPersianDigits(j.day)} ${MONTHS[j.month - 1]} ${toPersianDigits(j.year)}`
+                    : "",
             });
         }
         return result;
@@ -279,7 +311,75 @@ export class PersianDateField extends Component {
         }
     }
 
+    focusDate(iso, direction = 1) {
+        const zone = this.value?.zoneName || DateTime.local().zoneName;
+        let candidate = DateTime.fromISO(iso, { zone }).startOf("day");
+        for (let attempt = 0; attempt < 42; attempt++) {
+            const jalali = fromGregorian(candidate.year, candidate.month, candidate.day);
+            this.state.year = jalali.year;
+            this.state.month = jalali.month;
+            const candidateIso = isoDate(candidate.year, candidate.month, candidate.day);
+            const day = this.days.find((item) => item.iso === candidateIso);
+            if (day && !day.disabled) {
+                this.state.focusedDate = candidateIso;
+                return;
+            }
+            candidate = candidate.plus({ days: direction });
+        }
+    }
+
+    onDayKeydown(ev, day) {
+        const zone = this.value?.zoneName || DateTime.local().zoneName;
+        const current = DateTime.fromISO(day.iso, { zone }).startOf("day");
+        const jalali = fromGregorian(current.year, current.month, current.day);
+        let target;
+        switch (ev.key) {
+            case "ArrowLeft":
+                target = current.plus({ days: 1 });
+                break;
+            case "ArrowRight":
+                target = current.minus({ days: 1 });
+                break;
+            case "ArrowDown":
+                target = current.plus({ days: 7 });
+                break;
+            case "ArrowUp":
+                target = current.minus({ days: 7 });
+                break;
+            case "Home":
+                target = current.minus({ days: weekday(jalali.year, jalali.month, jalali.day) });
+                break;
+            case "End":
+                target = current.plus({ days: 6 - weekday(jalali.year, jalali.month, jalali.day) });
+                break;
+            case "PageUp":
+                ev.preventDefault();
+                this.changeMonth(-1);
+                return;
+            case "PageDown":
+                ev.preventDefault();
+                this.changeMonth(1);
+                return;
+            case "Enter":
+            case " ":
+                ev.preventDefault();
+                this.selectDay(day);
+                return;
+            case "Escape":
+                ev.preventDefault();
+                this.state.open = false;
+                return;
+            default:
+                return;
+        }
+        ev.preventDefault();
+        this.focusDate(target.toISODate(), target > current ? 1 : -1);
+    }
+
     changeMonth(delta) {
+        const focused = DateTime.fromISO(
+            this.state.focusedDate || this.value?.toISODate() || DateTime.local().toISODate()
+        );
         let year = this.state.year;
         let month = this.state.month + delta;
         if (month < 1) {
@@ -290,9 +390,15 @@ export class PersianDateField extends Component {
             year++;
         }
         try {
+            const day = Math.min(
+                fromGregorian(focused.year, focused.month, focused.day).day,
+                monthLength(year, month)
+            );
+            const gregorian = toGregorian(year, month, day);
             toGregorian(year, month, 1);
             this.state.year = year;
             this.state.month = month;
+            this.focusDate(isoDate(gregorian.year, gregorian.month, gregorian.day));
         } catch {
             // Keep the current month when the calendar engine's supported range is reached.
         }
@@ -322,14 +428,18 @@ export class PersianDateField extends Component {
 
     togglePicker() {
         if (this.props.readonly) return;
-        this.state.open = !this.state.open;
         if (this.state.open) {
-            const value = this.value || DateTime.local();
-            const j = fromGregorian(value.year, value.month, value.day);
-            this.state.year = j.year;
-            this.state.month = j.month;
-            this.state.draft = this.formatValue(value);
+            this.state.open = false;
+            return;
         }
+        const value = this.value || DateTime.local();
+        const j = fromGregorian(value.year, value.month, value.day);
+        this.state.year = j.year;
+        this.state.month = j.month;
+        this.state.draft = this.formatValue(value);
+        const selected = this.days.find((day) => day.iso === isoDate(value.year, value.month, value.day) && !day.disabled);
+        this.state.focusedDate = selected?.iso || this.days.find((day) => !day.disabled)?.iso || "";
+        this.state.open = true;
     }
 }
 
