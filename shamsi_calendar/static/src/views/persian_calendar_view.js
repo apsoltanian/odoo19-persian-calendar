@@ -22,7 +22,4 @@ registry.category("views").add("calendar_gregorian", {
     type: "calendar_gregorian",
 });
 
-// All standard calendar views now use Jalali month navigation and labels.
-// Views with their own js_class (for example attendee_calendar) retain their
-// specialized implementations.
 registry.category("views").add("calendar", persianCalendarView, { force: true });
