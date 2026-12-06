@@ -62,6 +62,8 @@ class TestAddonStructure(unittest.TestCase):
         model = (ADDON / "static/src/views/persian_attendee_calendar_model.js").read_text(encoding="utf-8")
         controller = (ADDON / "static/src/views/persian_attendee_calendar_controller.js").read_text(encoding="utf-8")
         renderer = (ADDON / "static/src/views/persian_attendee_calendar_renderer.js").read_text(encoding="utf-8")
+        year_renderer = (ADDON / "static/src/views/persian_calendar_renderer.js").read_text(encoding="utf-8")
+        model_source = (ADDON / "static/src/views/persian_calendar_model.js").read_text(encoding="utf-8")
         self.assertIn('add("attendee_calendar"', view)
         self.assertIn("PersianCalendarArchParser", view)
         self.assertIn("PersianAttendeeCalendarModel", view)
@@ -70,6 +72,11 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn("AttendeeCalendarModel", model)
         self.assertIn("AttendeeCalendarController", controller)
         self.assertIn("AttendeeCalendarRenderer", renderer)
+        self.assertIn("AttendeeCalendarYearRenderer", renderer)
+        self.assertIn("PersianAttendeeCalendarYearRenderer", renderer)
+        self.assertIn("PersianCalendarYearRenderer", year_renderer)
+        self.assertIn('this.model.scale === "year"', controller)
+        self.assertIn('this.meta.scale === "year"', model_source)
 
 
 if __name__ == "__main__":
