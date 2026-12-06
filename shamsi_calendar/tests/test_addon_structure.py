@@ -75,7 +75,8 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn("AttendeeCalendarYearRenderer", renderer)
         self.assertIn("PersianAttendeeCalendarYearRenderer", renderer)
         self.assertIn("PersianCalendarYearRenderer", year_renderer)
-        self.assertIn('this.model.scale === "year"', controller)
+        calendar_controller = (ADDON / "static/src/views/persian_calendar_controller.js").read_text(encoding="utf-8")
+        self.assertIn('this.model.scale === "year"', calendar_controller)
         self.assertIn('this.meta.scale === "year"', model_source)
 
 
