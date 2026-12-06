@@ -29,12 +29,14 @@ class TestJalaliCalendar(unittest.TestCase):
         self.assertEqual(from_gregorian(date(2024, 3, 20)), JalaliDate(1403, 1, 1))
         self.assertEqual(from_gregorian(date(2025, 3, 21)), JalaliDate(1404, 1, 1))
         self.assertEqual(from_gregorian(date(2026, 3, 21)), JalaliDate(1405, 1, 1))
+        self.assertEqual(from_gregorian(date(2026, 12, 6)), JalaliDate(1405, 9, 15))
 
     def test_leap_year_and_month_lengths(self):
         self.assertTrue(is_leap_year(1395))
         self.assertFalse(is_leap_year(1394))
         self.assertEqual(month_length(1403, 12), 30)
         self.assertEqual(month_length(1404, 12), 29)
+        self.assertEqual(month_length(1405, 9), 30)
         self.assertEqual([month_length(1404, m) for m in range(1, 13)],
                          [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29])
 
@@ -50,6 +52,7 @@ class TestJalaliCalendar(unittest.TestCase):
     def test_weekday_is_saturday_based(self):
         self.assertEqual(weekday(1403, 1, 1), 4)  # Wednesday
         self.assertEqual(weekday(1404, 1, 1), 6)  # Friday
+        self.assertEqual(weekday(1405, 9, 15), 1)  # Sunday
 
     def test_day_arithmetic(self):
         self.assertEqual(add_days(JalaliDate(1403, 1, 1), 30), JalaliDate(1403, 1, 31))
@@ -58,7 +61,6 @@ class TestJalaliCalendar(unittest.TestCase):
         self.assertEqual(add_days(JalaliDate(1403, 1, 1), -1), JalaliDate(1402, 12, 29))
 
     def test_round_trip_gregorian_range(self):
-        # Exhaustive daily round-trip over a broad modern range.
         current = date(1800, 1, 1)
         end = date(2257, 1, 1)
         while current < end:
@@ -85,7 +87,6 @@ class TestJalaliCalendar(unittest.TestCase):
         self.assertTrue(is_valid_date(MAX_JALALI_YEAR, 12, month_length(MAX_JALALI_YEAR, 12)))
         self.assertFalse(is_valid_date(MIN_JALALI_YEAR - 1, 1, 1))
         self.assertFalse(is_valid_date(MAX_JALALI_YEAR + 1, 1, 1))
-        # Year bounds apply to every month, not only Esfand.
         self.assertFalse(is_valid_date(MIN_JALALI_YEAR - 1, 6, 15))
         self.assertFalse(is_valid_date(MAX_JALALI_YEAR + 1, 6, 15))
         with self.assertRaises(ValueError):
