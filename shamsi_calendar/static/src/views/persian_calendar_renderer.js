@@ -67,12 +67,6 @@ export function withJalaliCalendarYearRenderer(BaseYearRenderer) {
                 const jalali = fromGregorian(value.year, value.month, value.day);
                 return { html: toPersianDigits(jalali.day) };
             };
-            options.viewDidMount = ({ el, view }) => {
-                const current = DateTime.fromJSDate(view.calendar.getDate(), { zone });
-                const jalali = fromGregorian(current.year, current.month, current.day);
-                const title = el.querySelector(".fc-toolbar-title");
-                if (title) title.textContent = `${MONTHS[jalali.month - 1]} ${toPersianDigits(jalali.year)}`;
-            };
             return options;
         }
         getDateWithMonth(month) {
@@ -92,6 +86,17 @@ export function withJalaliCalendarYearRenderer(BaseYearRenderer) {
                 views: {
                     ...this.options.views,
                     jalaliYearMonth: { type: "dayGrid", duration: { days: dayCount }, fixedWeekCount: false },
+                },
+                viewDidMount: ({ el }) => {
+                    const title = el.querySelector(".fc-toolbar-title");
+                    if (title) {
+                        const current = fromGregorian(
+                            this.props.model.date.year,
+                            this.props.model.date.month,
+                            this.props.model.date.day
+                        );
+                        title.textContent = `${month} ${toPersianDigits(current.year)}`;
+                    }
                 },
             };
         }
