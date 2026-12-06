@@ -16,6 +16,7 @@ class TestAddonStructure(unittest.TestCase):
         manifest = ast.literal_eval((ADDON / "__manifest__.py").read_text(encoding="utf-8"))
         self.assertEqual(manifest["version"], "19.0.1.0.0")
         self.assertIn("web", manifest["depends"])
+        self.assertIn("calendar", manifest["depends"])
         assets = manifest["assets"]["web.assets_backend"]
         self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.js", assets)
         self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.xml", assets)
@@ -56,6 +57,16 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn('t-att-tabindex="day.tabIndex"', template)
         self.assertIn('t-att-aria-label="day.accessibleLabel"', template)
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_meetings_calendar_uses_jalali_attendee_components(self):
+        view = (ADDON / "static/src/views/persian_attendee_calendar_view.js").read_text(encoding="utf-8")
+        model = (ADDON / "static/src/views/persian_attendee_calendar_model.js").read_text(encoding="utf-8")
+        controller = (ADDON / "static/src/views/persian_attendee_calendar_controller.js").read_text(encoding="utf-8")
+        renderer = (ADDON / "static/src/views/persian_attendee_calendar_renderer.js").read_text(encoding="utf-8")
+        self.assertIn('add("attendee_calendar"', view)
+        self.assertIn("PersianCalendarArchParser", view)
+        self.assertIn("PersianAttendeeCalendarModel", view)
+        self.assertIn("PersianAttendeeCalendarController", view)
+        self.assertIn("PersianAttendeeCalendarRenderer", view)
+        self.assertIn("AttendeeCalendarModel", model)
+        self.assertIn("AttendeeCalendarController", controller)
+        self.assertIn("AttendeeCalendarRenderer", renderer)
