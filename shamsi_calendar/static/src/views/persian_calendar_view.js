@@ -16,13 +16,5 @@ const persianCalendarView = {
     Renderer: PersianCalendarRenderer,
 };
 
-// Keep an explicit Gregorian view available for diagnostics and compatibility.
-registry.category("views").add("calendar_gregorian", {
-    ...calendarView,
-    type: "calendar_gregorian",
-});
-
-// All standard calendar views now use Jalali month navigation and labels.
-// Views with their own js_class (for example attendee_calendar) retain their
-// specialized implementations.
+registry.category("views").add("calendar_gregorian", { ...calendarView, type: "calendar_gregorian" });
 registry.category("views").add("calendar", persianCalendarView, { force: true });
