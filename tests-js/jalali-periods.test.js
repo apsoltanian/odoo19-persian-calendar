@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { toGregorian } from "../shamsi_calendar/static/src/core/jalali.js";
+import { fromGregorian, toGregorian, monthLength, weekday } from "../shamsi_calendar/static/src/core/jalali.js";
 import {
     getJalaliPeriodOptions,
     getJalaliPeriodRanges,
@@ -16,11 +16,16 @@ const defaultOptions = {
     customOptions: [],
 };
 
+test("December 6 2026 converts to Sunday 15 Azar 1405", () => {
+    assert.deepEqual(fromGregorian(2026, 12, 6), { year: 1405, month: 9, day: 15 });
+    assert.equal(weekday(1405, 9, 15), 1);
+    assert.equal(monthLength(1405, 9), 30);
+});
+
 test("date filter month options use Jalali month names and year offsets", () => {
     const options = getJalaliPeriodOptions(nowruz1403, defaultOptions);
     const esfand = options.find((option) => option.id === "month-1");
     const farvardin = options.find((option) => option.id === "month");
-
     assert.equal(esfand.description, "اسفند");
     assert.equal(esfand.defaultYearId, "year-1");
     assert.equal(farvardin.description, "فروردین");
