@@ -21,6 +21,17 @@ export function getJalaliMonthRange(date, monthOverflow = true) {
     return { start, end };
 }
 
+export function getJalaliYearRange(date) {
+    const current = fromGregorian(date.year, date.month, date.day);
+    const firstGregorian = toGregorian(current.year, 1, 1);
+    const lastGregorian = toGregorian(current.year, 12, monthLength(current.year, 12));
+    const zone = date.zoneName || "local";
+    return {
+        start: DateTime.fromObject(firstGregorian, { zone }).startOf("day"),
+        end: DateTime.fromObject(lastGregorian, { zone }).endOf("day"),
+    };
+}
+
 export function withJalaliCalendarModel(BaseModel) {
     return class extends BaseModel {
         setup(params, services) {
@@ -31,8 +42,13 @@ export function withJalaliCalendarModel(BaseModel) {
             return 6; // FullCalendar: 0=Sunday, 6=Saturday.
         }
         computeRange() {
-            if (this.meta.scale !== "month") return super.computeRange();
-            return getJalaliMonthRange(this.meta.date, this.meta.monthOverflow);
+            if (this.meta.scale === "month") {
+                return getJalaliMonthRange(this.meta.date, this.meta.monthOverflow);
+            }
+            if (this.meta.scale === "year") {
+                return getJalaliYearRange(this.meta.date);
+            }
+            return super.computeRange();
         }
     };
 }
