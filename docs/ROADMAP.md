@@ -19,14 +19,17 @@ All development takes place on `develop`. `main` is reserved for stable releases
 - [x] Inspect Odoo 19 Date/Datetime field registry and field component.
 - [x] Implement opt-in Jalali Date/Datetime input and display widget.
 - [x] Implement Saturday-first Jalali month grid and month navigation.
-- [ ] Complete timezone-safe Datetime handling and regression tests.
+- [x] Complete timezone-safe Datetime handling and regression tests.
 - [ ] Add keyboard navigation and accessibility coverage.
-- [ ] Add range, min/max, precision, and other native field-option compatibility.
+- [x] Add min/max bounds, future-date warnings, time rounding, and show-time/show-seconds options.
+- [ ] Add date-range fields, precision options, and remaining native field-option compatibility.
 - [ ] Integrate the widget as the default Date/Datetime experience (after regression coverage).
 
 ## Phase 3 — Cross-application coverage
-- [ ] Jalali Calendar View navigation and event positioning.
-- [ ] Search and date filters.
+- [x] Jalali Calendar View month navigation, week/day headers, and event positioning.
+- [x] Jalali month, quarter, and year periods for standard search date filters.
+- [ ] Jalali date grouping and aggregation.
+
 - [ ] Import and export.
 - [ ] Reports and printable documents.
 - [ ] Standard Odoo applications regression matrix.
