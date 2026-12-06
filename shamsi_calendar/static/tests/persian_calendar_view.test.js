@@ -28,7 +28,11 @@ class MailGuest extends models.Model {
     _name = "mail.guest";
 }
 
-defineModels([CalendarEvent, DiscussChannel, DiscussChannelMember, MailGuest]);
+class MailMessage extends models.Model {
+    _name = "mail.message";
+}
+
+defineModels([CalendarEvent, DiscussChannel, DiscussChannelMember, MailGuest, MailMessage]);
 preloadBundle("web.fullcalendar_lib");
 onRpc("has_group", () => true);
 
