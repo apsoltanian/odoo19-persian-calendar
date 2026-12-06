@@ -20,7 +20,11 @@ class DiscussChannel extends models.Model {
     _name = "discuss.channel";
 }
 
-defineModels([CalendarEvent, DiscussChannel]);
+class DiscussChannelMember extends models.Model {
+    _name = "discuss.channel.member";
+}
+
+defineModels([CalendarEvent, DiscussChannel, DiscussChannelMember]);
 preloadBundle("web.fullcalendar_lib");
 onRpc("has_group", () => true);
 
