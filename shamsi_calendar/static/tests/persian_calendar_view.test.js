@@ -32,10 +32,17 @@ class MailMessage extends models.Model {
     _name = "mail.message";
 }
 
-// The Odoo 19 mail client can query notifications while the calendar view
-// mounts. HOOT uses an isolated mock ORM, so register this model explicitly.
 class MailNotification extends models.Model {
     _name = "mail.notification";
+}
+
+// The web client mail services resolve notification recipients through partners.
+class ResPartner extends models.Model {
+    _name = "res.partner";
+    name = fields.Char();
+    email = fields.Char();
+    partner_share = fields.Boolean();
+    image_128 = fields.Char();
 }
 
 defineModels([
@@ -45,6 +52,7 @@ defineModels([
     MailGuest,
     MailMessage,
     MailNotification,
+    ResPartner,
 ]);
 preloadBundle("web.fullcalendar_lib");
 onRpc("has_group", () => true);
