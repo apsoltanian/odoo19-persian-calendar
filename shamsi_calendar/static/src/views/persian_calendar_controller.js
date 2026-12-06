@@ -44,15 +44,20 @@ export function withJalaliCalendarController(BaseController) {
             return toPersianDigits(Math.max(1, weekNumber));
         }
         async setDate(move) {
-            if (this.model.scale !== "month" || !["next", "previous"].includes(move)) {
+            if (!["next", "previous"].includes(move) || !["month", "year"].includes(this.model.scale)) {
                 return super.setDate(move);
             }
             const current = jalaliParts(this.model.date);
             const delta = move === "next" ? 1 : -1;
             let year = current.year;
-            let month = current.month + delta;
-            if (month < 1) { year--; month = 12; }
-            else if (month > 12) { year++; month = 1; }
+            let month = current.month;
+            if (this.model.scale === "year") {
+                year += delta;
+            } else {
+                month += delta;
+                if (month < 1) { year--; month = 12; }
+                else if (month > 12) { year++; month = 1; }
+            }
             const day = Math.min(current.day, monthLength(year, month));
             const gregorian = toGregorian(year, month, day);
             const date = this.model.date.set({ year: gregorian.year, month: gregorian.month, day: gregorian.day });
