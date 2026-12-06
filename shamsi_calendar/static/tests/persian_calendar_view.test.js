@@ -12,12 +12,15 @@ import { changeScale } from "@web/../tests/views/calendar/calendar_test_helpers"
 
 class CalendarEvent extends models.Model {
     _name = "calendar.event";
-
     name = fields.Char();
     start = fields.Date();
 }
 
-defineModels([CalendarEvent]);
+class DiscussChannel extends models.Model {
+    _name = "discuss.channel";
+}
+
+defineModels([CalendarEvent, DiscussChannel]);
 preloadBundle("web.fullcalendar_lib");
 onRpc("has_group", () => true);
 
@@ -36,7 +39,6 @@ test("default calendar view renders Jalali month grid and Persian day numbers", 
         context: { initial_date: "2024-03-20 00:00:00" },
         arch: calendarArch,
     });
-
     expect(".o_calendar_container h5").toHaveText("فروردین ۱۴۰۳");
     expect(".fc-daygrid-day").toHaveCount(35);
     expect('.fc-daygrid-day[data-date="2024-03-16"]').toHaveCount(1);
@@ -52,7 +54,6 @@ test("calendar month navigation advances by Jalali months", async () => {
         context: { initial_date: "2024-03-20 00:00:00" },
         arch: calendarArch,
     });
-
     await contains(".o_calendar_button_next").click();
     expect(".o_calendar_container h5").toHaveText("اردیبهشت ۱۴۰۳");
     expect(".fc-daygrid-day").toHaveCount(35);
@@ -67,7 +68,6 @@ test("week scale starts on Saturday and uses Jalali week headers", async () => {
         context: { initial_date: "2024-03-20 00:00:00" },
         arch: calendarArch,
     });
-
     await changeScale("week");
     expect(".o_calendar_container h5").toHaveText("اسفند ۱۴۰۲ تا فروردین ۱۴۰۳\nWeek ۱");
     expect('.fc-col-header-cell[data-date="2024-03-16"]').toHaveCount(1);
@@ -82,7 +82,6 @@ test("day scale uses a Jalali date header", async () => {
         context: { initial_date: "2024-03-20 00:00:00" },
         arch: calendarArch,
     });
-
     await changeScale("day");
     expect(".o_calendar_container h5").toHaveText("۱ فروردین ۱۴۰۳");
 });
