@@ -12,7 +12,7 @@ The technical addon name is `shamsi_calendar`; the user-facing name is **Persian
 - Odoo 19 OWL field widget `persian_date` for Date and Datetime fields.
 - Persian/Arabic/Latin digit input, Saturday-first Jalali month navigation, DST-safe DateTime validation, min/max bounds, time rounding, and native show-time/show-seconds options.
 - Read-only Jalali display and canonical Gregorian Odoo record values.
-- Standard Odoo Calendar View uses Jalali month navigation, Persian day numbers, and Jalali week/day headers; Gregorian view remains available through `calendar_gregorian`.
+- Standard Odoo Calendar View and the Meetings `attendee_calendar` view use Jalali month/year ranges, Saturday-first grids, Persian day numbers, and Jalali navigation/headers; attendee-specific meeting behavior is preserved. The stock Gregorian mini date picker is hidden in these views.
 - Standard search date filters expose Jalali month, season/quarter, and year periods while sending Gregorian Date/Datetime domains to the ORM.
 
 - CI runs Python/JavaScript checks, a clean Odoo 19 install, and 20 HOOT browser tests (57 assertions) in headless Chrome.
