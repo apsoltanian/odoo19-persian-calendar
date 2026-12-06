@@ -6,7 +6,7 @@
     "license": "LGPL-3",
     "author": "Persian Calendar Contributors",
     "website": "https://github.com/apsoltanian/odoo19-persian-calendar",
-    "depends": ["base", "web"],
+    "depends": ["base", "web", "calendar"],
     "data": [],
     "assets": {
         "web.assets_unit_tests": [
