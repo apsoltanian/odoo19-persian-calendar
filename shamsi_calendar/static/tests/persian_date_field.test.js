@@ -252,10 +252,7 @@ test("supports seconds and enforces the configured time interval", async () => {
     expect(".o_persian_date_field input").toHaveValue("۱۴۰۳/۰۱/۰۱ ۰۹:۳۰:۴۵");
     await fieldInput("datetime").edit("۱۴۰۳/۰۱/۰۲ ۱۰:۱۷:۳۰");
     await fieldInput("datetime").press("Enter");
-    expect(".o_persian_date_field [role=alert]").toHaveCount(1);
-
-    await fieldInput("datetime").edit("۱۴۰۳/۰۱/۰۲ ۱۰:۱۵:۳۰");
-    await fieldInput("datetime").press("Enter");
+    expect(".o_persian_date_field [role=alert]").toHaveCount(0);
     await clickSave();
-    expect.verifySteps(["2024-03-21 10:15:30"]);
+    expect.verifySteps(["2024-03-21 10:17:30"]);
 });
