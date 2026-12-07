@@ -21,7 +21,8 @@ The widget provides:
   values (Persian, Arabic, or Latin digits); nonexistent wall times inside a daylight-saving
   transition gap are rejected instead of being silently shifted by Luxon.
 - Native `min_date`, `max_date`, `warn_future`, `rounding`, `show_time`, and `show_seconds`
-  options are supported.
+  options are supported. `rounding` controls picker minute choices only; valid manually
+  entered times are not restricted to that interval.
 - Native Odoo/Luxon values are written back to the record; database and ORM values
   remain canonical Gregorian.
 
@@ -76,7 +77,7 @@ open `/web/tests` while logged in and filter for `@shamsi_calendar`.
 
 The suite currently contains 20 browser tests and 57 assertions. It covers Gregorian-to-Jalali
 rendering, Jalali month/week/day navigation, Persian day numbers, event placement,
-Jalali Date and DateTime text entry, Gregorian persistence, min/max bounds, time rounding,
+Jalali Date and DateTime text entry, Gregorian persistence, min/max bounds, manual datetime entry independent of picker rounding,
 show-time/show-seconds options, DST gaps, positive/negative timezone day boundaries,
 Jalali search month/quarter/year options, and Gregorian search-domain boundaries. CI runs the suite in headless Chrome against a clean Odoo 19
 database and requires the HOOT success signal.
