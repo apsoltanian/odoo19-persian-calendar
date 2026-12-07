@@ -77,6 +77,11 @@ class TestJalaliCalendar(unittest.TestCase):
             parse_jalali("۱۴۰۴/۱۲/۳۰")
         with self.assertRaises(ValueError):
             parse_jalali("not a date")
+        negative_date = to_gregorian(-61, 1, 1)
+        self.assertEqual(
+            parse_jalali(format_jalali(-61, 1, 1, persian_digits=False)),
+            negative_date,
+        )
         with self.assertRaises(TypeError):
             from_gregorian(True, 1, 1)
 
