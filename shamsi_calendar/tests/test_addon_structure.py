@@ -41,7 +41,7 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn('"min_date"', source)
         self.assertIn('"max_date"', source)
         self.assertIn('this.validateRange(next)', source)
-        self.assertIn('options.rounding', source)
+        self.assertNotIn("minute % rounding", source)
         self.assertIn('this.props.showSeconds', source)
         self.assertNotIn('useId', source)
         self.assertIn('nextPickerId', source)
