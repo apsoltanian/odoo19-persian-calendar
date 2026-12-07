@@ -18,10 +18,16 @@ import {
 export { MIN_JALAALI_YEAR, MAX_JALAALI_YEAR };
 
 export function isLeapYear(year) {
+    if (!Number.isInteger(year)) {
+        throw new TypeError("Jalali year must be an integer");
+    }
     return isLeapJalaaliYear(year);
 }
 
 export function monthLength(year, month) {
+    if (!Number.isInteger(year)) {
+        throw new TypeError("Jalali year must be an integer");
+    }
     if (!Number.isInteger(month) || month < 1 || month > 12) {
         throw new RangeError("Jalali month must be between 1 and 12");
     }
@@ -79,6 +85,9 @@ export function toLatinDigits(value) {
 }
 
 export function formatJalali(year, month, day, { persianDigits = true, separator = "/" } = {}) {
+    if (separator !== "/" && separator !== "-") {
+        throw new RangeError("separator must be '/' or '-'");
+    }
     if (!isValidDate(year, month, day)) throw new RangeError("Invalid Jalali date");
     const value = `${String(year).padStart(4, "0")}${separator}${String(month).padStart(2, "0")}${separator}${String(day).padStart(2, "0")}`;
     return persianDigits ? toPersianDigits(value) : value;
@@ -86,8 +95,11 @@ export function formatJalali(year, month, day, { persianDigits = true, separator
 
 /** Parse YYYY/MM/DD or YYYY-MM-DD Jalali input; returns canonical Gregorian ISO date. */
 export function parseJalali(value) {
+    if (typeof value !== "string") {
+        throw new TypeError("Jalali date input must be a string");
+    }
     const normalized = toLatinDigits(value).trim();
-    const match = normalized.match(/^(\d{1,4})[/-](\d{1,2})[/-](\d{1,2})$/);
+    const match = normalized.match(/^(-?\d{1,4})[/-](\d{1,2})[/-](\d{1,2})$/);
     if (!match) throw new RangeError("Use a Jalali date such as ۱۴۰۳/۰۱/۰۱");
     const [, y, m, d] = match;
     const gregorian = toGregorian(Number(y), Number(m), Number(d));
