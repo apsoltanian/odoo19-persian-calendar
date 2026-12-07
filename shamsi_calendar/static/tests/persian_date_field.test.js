@@ -1,4 +1,5 @@
 import { expect, mockTimeZone, test } from "@odoo/hoot";
+import { mailModels } from "@mail/../tests/mail_test_helpers";
 import {
     clickSave,
     contains,
@@ -17,7 +18,7 @@ class CalendarEvent extends models.Model {
     datetime = fields.Datetime();
 }
 
-defineModels([CalendarEvent]);
+defineModels({ ...mailModels, CalendarEvent });
 onRpc("has_group", () => true);
 
 test("renders Gregorian date as Jalali", async () => {
