@@ -26,6 +26,12 @@ class DiscussChannelMember extends models.Model {
 
 class MailGuest extends models.Model {
     _name = "mail.guest";
+
+    // Match Odoo 19's mail.guest model API. Calendar/mail services call this
+    // model method even when the test has no guest session.
+    _get_guest_from_context() {
+        return false;
+    }
 }
 
 class MailMessage extends models.Model {
@@ -36,8 +42,6 @@ class MailNotification extends models.Model {
     _name = "mail.notification";
 }
 
-// Calendar and mail services resolve the current user through res.users,
-// then resolve that user's notification recipient through res.partner.
 class ResPartner extends models.Model {
     _name = "res.partner";
     name = fields.Char();
