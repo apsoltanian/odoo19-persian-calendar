@@ -61,6 +61,12 @@ class ResUsers extends models.Model {
 
     _records = [{ id: 1, name: "Administrator", partner_id: 1, active: true }];
 
+    // Odoo 19 web session information asks the current user whether it is public.
+    // Calendar tests run as an internal administrator, never as the public user.
+    _is_public() {
+        return false;
+    }
+
     // Odoo 19's mail store initialization calls this method for the current
     // user even in calendar-only tests. Keep the mock response minimal: these
     // tests do not exercise Discuss counters or unread-channel state.
