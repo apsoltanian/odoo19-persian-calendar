@@ -89,7 +89,10 @@ export function formatJalali(year, month, day, { persianDigits = true, separator
         throw new RangeError("separator must be '/' or '-'");
     }
     if (!isValidDate(year, month, day)) throw new RangeError("Invalid Jalali date");
-    const value = `${String(year).padStart(4, "0")}${separator}${String(month).padStart(2, "0")}${separator}${String(day).padStart(2, "0")}`;
+    const yearText = year < 0
+        ? `-${String(Math.abs(year)).padStart(3, "0")}`
+        : String(year).padStart(4, "0");
+    const value = `${yearText}${separator}${String(month).padStart(2, "0")}${separator}${String(day).padStart(2, "0")}`;
     return persianDigits ? toPersianDigits(value) : value;
 }
 
