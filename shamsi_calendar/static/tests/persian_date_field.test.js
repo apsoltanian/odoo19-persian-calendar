@@ -256,3 +256,27 @@ test("supports seconds and enforces the configured time interval", async () => {
     await clickSave();
     expect.verifySteps(["2024-03-21 10:17:30"]);
 });
+
+
+test("accepts Latin and Arabic numerals with either supported date separator", async () => {
+    CalendarEvent._records = [{ id: 1, date: "2024-03-20" }];
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].date);
+    });
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: '<form><field name="date" widget="persian_date"/></form>',
+    });
+
+    await fieldInput("date").edit("1403-01-02");
+    await fieldInput("date").press("Enter");
+    await clickSave();
+    expect.verifySteps(["2024-03-21"]);
+
+    await fieldInput("date").edit("١٤٠٣/٠١/٠٣");
+    await fieldInput("date").press("Enter");
+    await clickSave();
+    expect.verifySteps(["2024-03-22"]);
+});
