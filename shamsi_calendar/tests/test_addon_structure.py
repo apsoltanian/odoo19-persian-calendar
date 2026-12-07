@@ -21,7 +21,11 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.xml", assets)
         self.assertIn("shamsi_calendar/static/src/fields/persian_date_field.scss", assets)
         for asset in assets:
-            self.assertTrue((ROOT / asset).is_file(), asset)
+            if any(wildcard in asset for wildcard in "*?["):
+                matches = [path for path in ROOT.glob(asset) if path.is_file()]
+                self.assertTrue(matches, asset)
+            else:
+                self.assertTrue((ROOT / asset).is_file(), asset)
 
     def test_qweb_template_is_well_formed(self):
         ET.parse(ADDON / "static/src/fields/persian_date_field.xml")
@@ -31,6 +35,26 @@ class TestAddonStructure(unittest.TestCase):
         self.assertIn('registry.category("fields").add("persian_date"', source)
         self.assertIn('supportedTypes: ["date", "datetime"]', source)
         self.assertIn("record.update", source)
+        self.assertIn('adjusted.hour !== hour || adjusted.minute !== minute', source)
+        self.assertIn('parts.length > (this.showTime ? 2 : 1)', source)
+        self.assertIn('supportedOptionNames', source)
+        self.assertIn('"min_date"', source)
+        self.assertIn('"max_date"', source)
+        self.assertIn('this.validateRange(next)', source)
+        self.assertNotIn("minute % rounding", source)
+        self.assertIn('this.props.showSeconds', source)
+        self.assertNotIn('useId', source)
+        self.assertIn('nextPickerId', source)
+
+    def test_calendar_keeps_focus_when_using_picker_controls(self):
+        template = (ADDON / "static/src/fields/persian_date_field.xml").read_text(encoding="utf-8")
+        self.assertIn('t-on-mousedown.prevent="() => {}"', template)
+        self.assertIn('role="dialog"', template)
+        self.assertIn('role="grid"', template)
+        self.assertIn('role="row"', template)
+        self.assertIn('role="gridcell"', template)
+        self.assertIn('t-att-tabindex="day.tabIndex"', template)
+        self.assertIn('t-att-aria-label="day.accessibleLabel"', template)
 
 
 if __name__ == "__main__":

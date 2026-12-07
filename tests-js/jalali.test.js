@@ -46,6 +46,20 @@ test("Jalali input parses to canonical Gregorian ISO date", () => {
     assert.throws(() => parseJalali("۱۴۰۴/۱۲/۳۰"), RangeError);
 });
 
+test("negative supported years format and parse without losing the sign", () => {
+    const gregorian = toGregorian(-61, 1, 1);
+    const expected = `${String(gregorian.year).padStart(4, "0")}-${String(gregorian.month).padStart(2, "0")}-${String(gregorian.day).padStart(2, "0")}`;
+    assert.equal(parseJalali("-061/01/01"), expected);
+    assert.equal(formatJalali(-61, 1, 1, { persianDigits: false }), "-061/01/01");
+});
+
+test("input validation is consistent with the Python engine", () => {
+    assert.throws(() => isLeapYear(1403.5), TypeError);
+    assert.throws(() => monthLength(1403.5, 12), TypeError);
+    assert.throws(() => formatJalali(1403, 1, 1, { separator: "." }), RangeError);
+    assert.throws(() => parseJalali(14030101), TypeError);
+});
+
 test("invalid Gregorian dates and unsupported Jalali years are rejected", () => {
     assert.throws(() => fromGregorian(2025, 2, 29), RangeError);
     assert.throws(() => toGregorian(4000, 1, 1), RangeError);

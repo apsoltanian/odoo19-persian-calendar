@@ -52,6 +52,7 @@ jobs:
         run: |
           node --check shamsi_calendar/static/lib/jalaali.js
           node --check shamsi_calendar/static/src/core/jalali.js
+          node --check shamsi_calendar/static/tests/persian_date_field.test.js
           npm run test:js
       - name: Publish generated upstream files
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
@@ -124,18 +125,32 @@ jobs:
           printf '/** @odoo-module **/\n' > shamsi_calendar/static/lib/jalaali.js
           cat /tmp/jalaali-package/package/dist/index.js >> shamsi_calendar/static/lib/jalaali.js
           cp /tmp/jalaali-package/package/LICENSE shamsi_calendar/static/lib/JALAALI-JS-LICENSE
-      - name: Install addon in clean Odoo 19 database
+      - name: Install addon and run its HOOT browser suite on Odoo 19
         run: |
-          docker run --rm --network host \
+          docker run --rm --network host --user root \
             -v "$PWD/source/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
-            --entrypoint odoo \
-            odoo:19.0 \
-              --db_host=127.0.0.1 \
-              --db_port=5432 \
-              --db_user=odoo \
-              --db_password=odoo \
-              --database=shamsi_calendar_test \
-              --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
-              --init=shamsi_calendar \
-              --without-demo=all \
-              --stop-after-init
+            --entrypoint bash \
+            odoo:19.0 -lc '
+              set -euo pipefail
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl gnupg python3-websocket
+              install -d -m 0755 /etc/apt/keyrings
+              curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /etc/apt/keyrings/google-chrome.gpg
+              echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends google-chrome-stable
+              google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom about:blank >/tmp/chrome-smoke.html
+              su -s /bin/bash odoo -c "odoo \
+                --db_host=127.0.0.1 \
+                --db_port=5432 \
+                --db_user=odoo \
+                --db_password=odoo \
+                --database=shamsi_calendar_test \
+                --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
+                --init=shamsi_calendar \
+                --test-enable \
+                --test-tags=/shamsi_calendar:TestPersianCalendarHOOT.test_persian_date_field \
+                --without-demo=all \
+                --stop-after-init" 2>&1 | tee /tmp/odoo-hoot.log
+              grep -Fq "[HOOT] Test suite succeeded" /tmp/odoo-hoot.log
+            '
