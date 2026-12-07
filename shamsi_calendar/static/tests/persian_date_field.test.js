@@ -280,3 +280,28 @@ test("accepts Latin and Arabic numerals with either supported date separator", a
     await clickSave();
     expect.verifySteps(["2024-03-22"]);
 });
+
+
+test("datetime input stores UTC while displaying the entered Europe/Berlin local time", async () => {
+    mockTimeZone("Europe/Berlin");
+    CalendarEvent._records = [{ id: 1, datetime: "2024-01-15 09:30:00" }];
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].datetime);
+    });
+    await mountView({
+        type: "form",
+        resModel: "calendar.event",
+        resId: 1,
+        arch: '<form><field name="datetime" widget="persian_date"/></form>',
+    });
+
+    // The stored value is UTC; Berlin is UTC+1 on this date.
+    expect(".o_persian_date_field input").toHaveValue("۱۴۰۲/۱۰/۲۵ ۱۰:۳۰");
+    await fieldInput("datetime").edit("۱۴۰۲/۱۰/۲۶ ۱۱:۴۵");
+    await fieldInput("datetime").press("Enter");
+    expect(".o_persian_date_field input").toHaveValue("۱۴۰۲/۱۰/۲۶ ۱۱:۴۵");
+    await clickSave();
+
+    // Odoo RPC must receive UTC, not the wall-clock time typed by the user.
+    expect.verifySteps(["2024-01-16 10:45:00"]);
+});
