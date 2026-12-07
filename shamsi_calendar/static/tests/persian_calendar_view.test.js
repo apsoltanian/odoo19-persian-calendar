@@ -9,6 +9,7 @@ import {
     preloadBundle,
 } from "@web/../tests/web_test_helpers";
 import { changeScale } from "@web/../tests/views/calendar/calendar_test_helpers";
+import { mailModels } from "@mail/../tests/mail_test_helpers";
 
 class CalendarEvent extends models.Model {
     _name = "calendar.event";
@@ -16,79 +17,7 @@ class CalendarEvent extends models.Model {
     start = fields.Date();
 }
 
-class DiscussChannel extends models.Model {
-    _name = "discuss.channel";
-}
-
-class DiscussChannelMember extends models.Model {
-    _name = "discuss.channel.member";
-}
-
-class MailGuest extends models.Model {
-    _name = "mail.guest";
-
-    // Match Odoo 19's mail.guest model API. Calendar/mail services call this
-    // model method even when the test has no guest session.
-    _get_guest_from_context() {
-        return false;
-    }
-}
-
-class MailMessage extends models.Model {
-    _name = "mail.message";
-}
-
-class MailNotification extends models.Model {
-    _name = "mail.notification";
-}
-
-class ResPartner extends models.Model {
-    _name = "res.partner";
-    name = fields.Char();
-    email = fields.Char();
-    partner_share = fields.Boolean();
-    image_128 = fields.Char();
-
-    _records = [{ id: 1, name: "Administrator", email: "admin@example.com" }];
-}
-
-class ResUsers extends models.Model {
-    _name = "res.users";
-    name = fields.Char();
-    partner_id = fields.Many2one({ relation: "res.partner" });
-    share = fields.Boolean();
-    active = fields.Boolean();
-
-    _records = [{ id: 1, name: "Administrator", partner_id: 1, active: true }];
-
-    // Odoo 19 web session information asks the current user whether it is public.
-    // Calendar tests run as an internal administrator, never as the public user.
-    _is_public() {
-        return false;
-    }
-
-    // Odoo 19's mail store initialization calls this method for the current
-    // user even in calendar-only tests. Keep the mock response minimal: these
-    // tests do not exercise Discuss counters or unread-channel state.
-    _init_messaging(ids, store) {
-        store.add({
-            inbox: { counter: 0, counter_bus_id: 0, id: "inbox", model: "mail.box" },
-            starred: { counter: 0, counter_bus_id: 0, id: "starred", model: "mail.box" },
-            initChannelsUnreadCounter: 0,
-        });
-    }
-}
-
-defineModels([
-    CalendarEvent,
-    DiscussChannel,
-    DiscussChannelMember,
-    MailGuest,
-    MailMessage,
-    MailNotification,
-    ResPartner,
-    ResUsers,
-]);
+defineModels({ ...mailModels, CalendarEvent });
 preloadBundle("web.fullcalendar_lib");
 onRpc("has_group", () => true);
 
