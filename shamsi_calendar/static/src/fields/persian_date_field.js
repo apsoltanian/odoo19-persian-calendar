@@ -63,10 +63,8 @@ function gregorianDateTime(iso, current, isDatetime, time = "", options = {}) {
         if (hour > 23 || minute > 59 || second > 59) {
             throw new RangeError("Invalid time");
         }
-        const rounding = Number(options.rounding || 0);
-        if (rounding > 0 && minute % rounding !== 0) {
-            throw new RangeError("Time does not match the configured interval");
-        }
+        // Odoo's rounding option controls the minute choices in its picker;
+        // it must not reject manually entered datetime values.
         const adjusted = next.set({ hour, minute, second, millisecond: 0 });
         if (!adjusted.isValid || adjusted.hour !== hour || adjusted.minute !== minute ||
             adjusted.second !== second) {
