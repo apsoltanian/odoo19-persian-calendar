@@ -36,13 +36,26 @@ class MailNotification extends models.Model {
     _name = "mail.notification";
 }
 
-// The web client mail services resolve notification recipients through partners.
+// Calendar and mail services resolve the current user through res.users,
+// then resolve that user's notification recipient through res.partner.
 class ResPartner extends models.Model {
     _name = "res.partner";
     name = fields.Char();
     email = fields.Char();
     partner_share = fields.Boolean();
     image_128 = fields.Char();
+
+    _records = [{ id: 1, name: "Administrator", email: "admin@example.com" }];
+}
+
+class ResUsers extends models.Model {
+    _name = "res.users";
+    name = fields.Char();
+    partner_id = fields.Many2one({ relation: "res.partner" });
+    share = fields.Boolean();
+    active = fields.Boolean();
+
+    _records = [{ id: 1, name: "Administrator", partner_id: 1, active: true }];
 }
 
 defineModels([
@@ -53,6 +66,7 @@ defineModels([
     MailMessage,
     MailNotification,
     ResPartner,
+    ResUsers,
 ]);
 preloadBundle("web.fullcalendar_lib");
 onRpc("has_group", () => true);
