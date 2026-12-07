@@ -60,6 +60,17 @@ class ResUsers extends models.Model {
     active = fields.Boolean();
 
     _records = [{ id: 1, name: "Administrator", partner_id: 1, active: true }];
+
+    // Odoo 19's mail store initialization calls this method for the current
+    // user even in calendar-only tests. Keep the mock response minimal: these
+    // tests do not exercise Discuss counters or unread-channel state.
+    _init_messaging(ids, store) {
+        store.add({
+            inbox: { counter: 0, counter_bus_id: 0, id: "inbox", model: "mail.box" },
+            starred: { counter: 0, counter_bus_id: 0, id: "starred", model: "mail.box" },
+            initChannelsUnreadCounter: 0,
+        });
+    }
 }
 
 defineModels([
