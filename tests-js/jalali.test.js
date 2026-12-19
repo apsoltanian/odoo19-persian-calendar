@@ -52,3 +52,31 @@ test("invalid Gregorian dates and unsupported Jalali years are rejected", () => 
     assert.equal(isValidDate(-62, 1, 1), false);
     assert.equal(isValidDate(3178, 1, 1), false);
 });
+
+
+import { readFileSync } from "node:fs";
+
+const conformance = JSON.parse(
+    readFileSync(new URL("../tests/fixtures/calendar_conformance.json", import.meta.url), "utf8")
+);
+
+test("shared cross-runtime conformance fixtures", () => {
+    for (const item of conformance.jalali_to_gregorian) {
+        const [jy, jm, jd] = item.jalali;
+        const [gy, gm, gd] = item.gregorian;
+        assert.deepEqual(toGregorian(jy, jm, jd), { year: gy, month: gm, day: gd });
+        assert.deepEqual(fromGregorian(gy, gm, gd), { year: jy, month: jm, day: jd });
+    }
+
+    for (const [year, month, day] of conformance.invalid_jalali) {
+        assert.equal(isValidDate(year, month, day), false);
+    }
+
+    for (const item of conformance.weekdays_saturday_zero) {
+        assert.equal(weekday(...item.jalali), item.weekday);
+    }
+
+    for (const item of conformance.month_lengths) {
+        assert.equal(monthLength(item.year, item.month), item.days);
+    }
+});
