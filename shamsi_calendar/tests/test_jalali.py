@@ -1,8 +1,10 @@
 # Copyright (C) Persian Calendar contributors
 # License LGPL-3.0-or-later
 """Regression tests for the standalone calendar engine."""
+import json
 import unittest
 from datetime import date
+from pathlib import Path
 
 from ..lib.jalali import (
     MAX_JALALI_YEAR,
@@ -93,6 +95,25 @@ class TestJalaliCalendar(unittest.TestCase):
         with self.assertRaises(ValueError):
             month_length(MAX_JALALI_YEAR + 1, 1)
 
+
+    def test_shared_cross_runtime_conformance_fixtures(self):
+        fixture_path = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "calendar_conformance.json"
+        fixtures = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+        for item in fixtures["jalali_to_gregorian"]:
+            jalali = item["jalali"]
+            gregorian = item["gregorian"]
+            self.assertEqual(to_gregorian(*jalali), GregorianDate(*gregorian))
+            self.assertEqual(from_gregorian(*gregorian), JalaliDate(*jalali))
+
+        for year, month, day in fixtures["invalid_jalali"]:
+            self.assertFalse(is_valid_date(year, month, day))
+
+        for item in fixtures["weekdays_saturday_zero"]:
+            self.assertEqual(weekday(*item["jalali"]), item["weekday"])
+
+        for item in fixtures["month_lengths"]:
+            self.assertEqual(month_length(item["year"], item["month"]), item["days"])
 
 if __name__ == "__main__":
     unittest.main()
