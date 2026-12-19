@@ -9,14 +9,17 @@ All development takes place on `develop`. `main` is reserved for stable releases
 - [ ] Add contribution, security, and support documentation.
 - [x] Add CI for Python, JavaScript, and addon structure.
 - [x] Move implementation package to `persian_calendar` and retain a legacy `shamsi_calendar` dependency bridge.
-- [ ] Verify upgrade of a disposable database installed with the old module.
+- [x] Verify upgrade of a disposable database installed with the old module, including a business-data preservation sentinel.
 
 ## Phase 1 — Calendar core
 - [x] Select and document algorithm provenance.
 - [x] Implement conversion and validation APIs.
 - [x] Add shared Python/JavaScript conformance tests using one JSON fixture set.
-- [ ] Add independent authoritative reference fixtures and boundary tests.
-- [ ] Verify leap-year and weekday behavior independently against authoritative fixtures.
+- [x] Add the official University of Tehran leap-year reference dataset (1206–1498 AP).
+- [x] Verify all 293 official leap-year markers and corresponding Esfand lengths in Python and JavaScript.
+- [ ] Add independently verified exact Gregorian/Jalali conversion fixtures; the official table's Gregorian date column needs reconciliation.
+- [ ] Add independent weekday, historical, and supported-range boundary fixtures.
+- [ ] Verify conversion accuracy across the full claimed computational range, or narrow the documented supported range to what can be independently validated.
 
 ## Phase 2 — Odoo 19 integration
 - [x] Inspect Odoo 19 Date/Datetime field registry and field component.
