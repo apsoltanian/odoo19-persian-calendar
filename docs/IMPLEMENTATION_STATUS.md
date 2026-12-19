@@ -1,115 +1,109 @@
 # Implementation Status
 
 Audit date: 2026-12-19  
-Audited branch: `develop`  
-Audit baseline commit: `9ffecd69eb9050945e7d466af233d55a2238f226`  
-Verified code/CI baseline: `3c98537894edd543dbbc668d09b471af7a7172def22e028c77890428cb277c83` (read-only workflow; run #176)  
-Target: Odoo 19 Community Edition
+Repository: `apsoltanian/odoo19-persian-calendar`  
+Target: Odoo 19 Community Edition  
+Development branch: `develop`  
+Stable branch: `main`  
+Last validated implementation commit: `167ac89616eeeb4614511443101ca92c921bd80fb67746820fc5d3c244175777`  
+Validation run: [GitHub Actions #197](https://github.com/apsoltanian/odoo19-persian-calendar/actions/runs/50471300466) — SUCCESS
 
 ## Executive summary
 
-The audited branch contains standalone Python and JavaScript Jalali engines plus an opt-in OWL Date/Datetime field widget. It is a development baseline, not the dual-calendar framework in the project directive and not production-ready.
+The product and canonical technical addon identity are now aligned:
 
-The major missing areas are persistent independent user preferences (Gregorian/Jalali/Auto), configurable policy resolution, calendar abstraction, full Jalali Calendar View, search integration, import/export, application integrations, lifecycle safety tests, and comprehensive browser coverage.
+- Product name: **Persian Calendar**
+- Canonical Odoo addon: `persian_calendar`
+- Legacy compatibility addon: `shamsi_calendar`
 
-Open PRs contain additional work, but neither is merged into `develop`; their code is not counted as delivered on the audited branch.
+The implementation was moved into `persian_calendar/`. The former technical module remains as a minimal dependency bridge. CI has verified both a clean Odoo 19 installation and an upgrade of a disposable database installed with the previous `shamsi_calendar` implementation. The upgrade test confirms that both module records remain installed and a pre-existing business-data sentinel survives.
 
-## Repository audit
+This is a naming and compatibility milestone, not completion of the full dual-calendar product. The calendar preference system, regional policy resolver, full Calendar View, search integration, import/export, reports, and broad application coverage remain incomplete.
 
-| Area | Verified result |
+## Repository and branch safety
+
+| Item | Verified state |
 |---|---|
-| Repository | Public: `apsoltanian/odoo19-persian-calendar` |
+| Repository | `apsoltanian/odoo19-persian-calendar` |
 | Default branch | `main` |
-| Target branch | `develop`; 90 commits ahead of `main` at audit time |
-| Audited head | `9ffecd69eb9050945e7d466af233d55a2238f226` |
-| Addon path/name | `shamsi_calendar/` / `shamsi_calendar` |
-| Requested technical name | `persian_calendar` — unresolved mismatch |
-| Manifest | Version `19.0.1.0.0`; depends on `base` and `web` |
-| Python | Borkowski-based engine; Odoo models package is empty |
-| JavaScript | Adapter around vendored `jalaali-js` 2.0.1 |
-| UI | One opt-in OWL Date/Datetime widget and template |
-| Tests | Python engine/static-structure tests; Node engine tests |
-| CI | Python/Node checks and clean Odoo 19 addon-install job |
-| Local working tree | NOT INSPECTED; no local clone was available |
+| Development branch | `develop` |
+| Validated develop commit | `167ac89616eeeb4614511443101ca92c921bd80fb67746820fc5d3c244175777` |
+| Main branch | Unchanged at `d9a445670ebfaa0ff702fc97daf69b0929d9f3b0ad4c6737d3259f61695f1bcc` |
+| Local working tree | Not inspected; no local clone was available |
+| Production database | Not accessed or modified |
+
+All implementation changes in this milestone were committed to `develop`. No merge to `main` was performed.
+
+## Addon identity and migration
+
+| Concern | Current state |
+|---|---|
+| Product display name | Persian Calendar |
+| Canonical addon directory | `persian_calendar/` |
+| Canonical technical name | `persian_calendar` |
+| Legacy directory | `shamsi_calendar/` |
+| Legacy module role | Thin compatibility bridge; depends on `persian_calendar` |
+| Legacy duplicate models/assets/business logic | None |
+| Fresh installation | Install `persian_calendar` |
+| Existing database | Upgrade `shamsi_calendar`; keep the bridge installed while dependents may require it |
+
+The migration strategy and operator instructions are documented in [MODULE_RENAME.md](MODULE_RENAME.md). The compatibility bridge must not be removed casually. Its eventual removal is a separate migration requiring additional dependent-addon and uninstall coverage.
 
 ## Feature status
 
-| Feature | Status | Evidence / limitation |
+| Feature | Status | Notes |
 |---|---|---|
-| Python Jalali engine | Partial | Conversion, validation, leap year, month length, weekday, arithmetic, parsing, formatting; independent reference fixtures incomplete. |
-| JavaScript Jalali engine | Partial | Vendored `jalaali-js` adapter and Node tests exist. |
-| Python/JavaScript parity | Partial | Both runtimes consume the same JSON conformance fixtures; coverage is limited to selected vectors and does not replace independent authoritative references. |
-| User calendar preference | Not implemented | No persistent Gregorian/Jalali/Auto setting. |
-| Regional/company/work-location policy | Not implemented | No policy model or admin configuration. |
-| Language-based defaults | Not implemented | No resolver. |
-| Calendar abstraction | Not implemented | UI calls Jalali-specific APIs directly. |
-| Date field | Partial | Opt-in `persian_date` field registry entry. |
-| Datetime field | Partial | Opt-in widget exists; broad timezone/DST proof absent on develop. |
-| Default native field replacement | Not implemented | Widget is explicitly opt-in. |
-| Full Jalali Calendar View | Not implemented | No Calendar View extension in develop. |
-| Meetings attendee calendar | Not implemented | No attendee calendar integration in develop. |
-| Search filters | Not implemented | No search integration in develop. |
-| List/kanban/global consistency | Not implemented | No framework-wide integration. |
-| Time Off/HR/accounting/sales/etc. | Not implemented | No app-specific integrations or compatibility tests. |
-| Import/export | Not implemented | No adapters in develop. |
+| Python Jalali engine | Partial | Borkowski-based engine; bounded supported range -61 through 3177. |
+| JavaScript Jalali engine | Partial | Adapter around vendored `jalaali-js` 2.0.1. |
+| Python/JavaScript parity | Partial | Shared JSON fixtures cover selected conversions, invalid dates, weekdays, and month lengths; independent authoritative fixtures are still required. |
+| Date field | Partial | Opt-in OWL `persian_date` widget. |
+| Datetime field | Partial | Opt-in widget; broad timezone/DST and option compatibility still need work. |
+| Canonical addon rename | Implemented | Implementation now lives in `persian_calendar`. |
+| Legacy compatibility bridge | Implemented | Thin `shamsi_calendar` addon depends on canonical module. |
+| Clean Odoo 19 installation | Verified | Included in CI run #197. |
+| Existing legacy-module upgrade | Verified in disposable CI database | Previous module installed from the audit baseline, then upgraded through the compatibility bridge. |
+| Business-data preservation check | Verified in disposable CI database | A pre-upgrade `res.partner` sentinel remained after upgrade. |
+| User calendar preference | Not implemented | Gregorian/Jalali/Auto per-user setting is still required. |
+| Regional/admin policy resolver | Not implemented | Canada and language defaults are not implemented. |
+| Full Jalali Calendar View | Not implemented on develop | Work in PR #1 remains unmerged and must be independently reviewed/tested. |
+| Search date filters | Not implemented on develop | Work in PR #1 remains unmerged. |
+| Import/export | Not implemented | Requires explicit calendar-aware format and parsing tests. |
 | Reports/PDF/Excel | Not implemented | No implementation or tests. |
-| Install test | Partial | Clean Odoo 19 installation job exists. |
-| Upgrade/uninstall/data preservation | Not implemented | No disposable-database lifecycle suite. |
-| HOOT/browser suite | Not implemented on develop | The audited tree has no HOOT suite. |
-| Security review/docs | Not implemented | No SECURITY.md or threat review. |
-| Update management | Not implemented | Correctly deferred. |
-
-## Code-level observations
-
-1. The technical addon name conflicts with the directive. Renaming an Odoo module can affect module identity and installed databases; do not rename without a compatibility/migration plan.
-2. Python implements Borkowski directly while JavaScript wraps upstream `jalaali-js`. Shared JSON conformance fixtures now run in both test suites, but coverage remains finite and independent authoritative references are still required.
-3. The current field widget is opt-in and does not provide user-wide calendar settings or globally replace native fields.
-4. The develop tree has no Calendar View, search, import, or export implementation.
-5. The original CI workflow granted `contents: write` and wrote generated vendored files back to develop on push. Commit `3c98537894edd543dbbc668d09b471af7a7172def22e028c77890428cb277c83` removed this behavior: CI now requests `contents: read` and no longer mutates the branch.
-6. Clean addon installation does not prove browser behavior, preference resolution, Calendar View behavior, timezone correctness, lifecycle safety, or uninstall safety.
-
-## Open pull requests (not merged)
-
-### PR #1 — Add Jalali Date/Datetime, Calendar, and Search Views
-- Open draft PR targeting `develop`.
-- Adds field hardening, Calendar View/attendee calendar work, search filters, and import-date parsing.
-- Observed CI run #159 failed: Python and JavaScript jobs passed; the Odoo HOOT job failed because the search-filter test referenced an undefined `discuss.channel` mock model.
-- Review and fix the failing browser test, then rerun the full suite before considering the branch.
-
-### PR #4 — Validate standalone Jalali engine (layer 1)
-- Open PR targeting `develop`.
-- Observed CI run #167 succeeded: Python/JavaScript checks and clean Odoo 19 addon installation passed.
-- This is engine-layer validation, not delivery of the full dual-calendar framework.
-- Its green run applies to its PR head, not the audited develop head.
-
-No PR was merged and `main` was not modified during this audit.
+| Time Off/HR/accounting/application integrations | Not implemented | Requires a supported-app regression matrix. |
+| Default native field replacement | Not implemented | Widget remains opt-in. |
+| HOOT/browser suite on develop | Not implemented | CI currently verifies Python/JS and Odoo install/upgrade, not browser interaction. |
+| Uninstall lifecycle | Not verified | Must be tested on disposable databases before release. |
+| Security and update management | Not implemented | Deferred until core behavior and lifecycle are stable. |
 
 ## CI evidence
 
-| Run | Commit/PR | Result | Executed checks |
-|---|---|---|---|
-| #159 | PR #1 head | FAILURE | Python and JS passed; HOOT search-filter test failed on missing mock model `discuss.channel`. |
-| #167 | PR #4 head | SUCCESS | Python and JS passed; clean Odoo 19 addon installation passed. |
-| #168 | Audit documentation commit | SUCCESS | Python, JS, and clean Odoo 19 addon installation passed. |
-| #173 | Shared Python fixture test commit | SUCCESS | Python and JS checks plus clean Odoo 19 addon installation passed. |
-| #174 | Shared JavaScript fixture test commit | SUCCESS | Python and JS checks plus clean Odoo 19 addon installation passed. |
-| #175 | Engine documentation commit | SUCCESS | Python, JS, and clean Odoo 19 addon installation passed. |
-| #172 | Shared fixture introduction | FAILURE | Python/JS and clean Odoo install passed; the old publish-generated-files step failed. This side effect was removed from the workflow. |
+| Run | Commit/area | Result |
+|---|---|---|
+| #176 | Read-only CI workflow baseline | SUCCESS — Python, JavaScript, clean Odoo 19 install |
+| #181 | Canonical addon package and legacy bridge | SUCCESS |
+| #182 | JavaScript template namespace update | SUCCESS |
+| #183 | XML template namespace update | SUCCESS |
+| #197 | Full naming/compatibility milestone | SUCCESS — Python, JavaScript, install old addon on Odoo 19, create business-data sentinel, upgrade old module through bridge, assert both modules installed and sentinel preserved, clean Odoo 19 install |
 
-Run #176 completed successfully after the workflow was made read-only: Python checks, JavaScript checks, and clean Odoo 19 addon installation all passed. All results are tied to the exact commit shown by each run; no claim is made that all project requirements passed.
+Several intermediate runs while constructing the disposable migration test failed because of test-harness quoting/transaction issues. Those harness issues were corrected. The final validated run is #197; earlier failed runs are not counted as successful evidence.
 
-## First safe priorities
+The workflow retains read-only repository permissions and does not publish generated vendor files back to the branch.
 
-1. Resolve the technical addon-name compatibility plan.
-2. Add independent authoritative calendar reference fixtures and broader historical/boundary tests.
-3. Fix and rerun PR #1's failing HOOT test before considering Calendar/Search integration.
-4. Implement persistent user preferences and deterministic Auto policy as a separate milestone.
-5. Extend CI with HOOT, lifecycle, timezone, and regression coverage.
+## Open pull requests
 
-## Not verified
+- PR #1 — Calendar/Date/Datetime/Search integration: remains open and unmerged. Its previously observed HOOT run #159 failed because the search test referenced an undefined `discuss.channel` mock model. Do not count this work as part of `develop` until reviewed and merged.
+- PR #4 — Standalone engine validation: remains open and unmerged. Its observed validation run #167 passed Python, JavaScript, and clean Odoo 19 installation checks.
 
-- Local Git working-tree status.
-- Runtime behavior on the STIHVAC Odoo database.
-- Browser behavior in the deployed instance.
-- Upgrade/uninstall safety and preservation of unrelated production data.
-- Compatibility with Time Off, accounting, or third-party addons.
+## Remaining priorities
+
+1. Expand independent authoritative calendar fixtures and historical/boundary tests.
+2. Implement persistent Gregorian/Jalali/Auto user preferences independently of language.
+3. Implement and test deterministic admin-configurable regional/language defaults.
+4. Review and integrate Calendar View/Search work only after browser tests pass.
+5. Implement calendar-aware import/export and supported report behavior.
+6. Build a standard Odoo application compatibility matrix.
+7. Add browser HOOT, uninstall, and broader lifecycle/security tests before release.
+
+## Important limitation
+
+The successful CI upgrade test proves the compatibility bridge can upgrade a disposable database from the previous addon revision while preserving the tested partner sentinel. It does not prove compatibility with every third-party addon, every custom database record, or a live production deployment. Always take a consistent database and filestore backup before applying the migration to a real Odoo instance.
