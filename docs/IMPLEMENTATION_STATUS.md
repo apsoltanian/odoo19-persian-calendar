@@ -3,7 +3,7 @@
 Audit date: 2026-12-19  
 Audited branch: `develop`  
 Audit baseline commit: `9ffecd69eb9050945e7d466af233d55a2238f226`  
-Current develop head after audit/test work: `3c98537894edd543dbbc668d09b471af7a7172def22e028c77890428cb277c83`  
+Verified code/CI baseline: `3c98537894edd543dbbc668d09b471af7a7172def22e028c77890428cb277c83` (read-only workflow; run #176)  
 Target: Odoo 19 Community Edition
 
 ## Executive summary
@@ -96,7 +96,7 @@ No PR was merged and `main` was not modified during this audit.
 | #175 | Engine documentation commit | SUCCESS | Python, JS, and clean Odoo 19 addon installation passed. |
 | #172 | Shared fixture introduction | FAILURE | Python/JS and clean Odoo install passed; the old publish-generated-files step failed. This side effect was removed from the workflow. |
 
-Run #176 validates the read-only workflow change and must be checked before declaring that CI change green. All results are tied to the exact commit shown by each run; no claim is made that all project requirements passed.
+Run #176 completed successfully after the workflow was made read-only: Python checks, JavaScript checks, and clean Odoo 19 addon installation all passed. All results are tied to the exact commit shown by each run; no claim is made that all project requirements passed.
 
 ## First safe priorities
 
