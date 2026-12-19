@@ -45,3 +45,10 @@ Prefer documented Odoo 19 extension points. Every override must have a narrow ta
 
 ## Versioning
 The first stable Odoo 19 addon version is `19.0.1.0.0`, corresponding to product release `1.0.0`. Development builds are pre-release and not production-ready.
+
+
+## Audit status (2026-12-19)
+
+The audited `develop` commit is `9ffecd69eb9050945e7d466af233d55a2238f226`. The current addon directory and technical name are `shamsi_calendar`, while the product directive requests `persian_calendar`. Treat this as a migration/compatibility decision; do not rename the package casually.
+
+The current implementation has separate Python Borkowski and JavaScript `jalaali-js` engines. Their interfaces are similar, but no shared cross-runtime conformance test exists yet. The Odoo integration is only an opt-in `persian_date` Date/Datetime widget. User preferences, Auto policy, calendar abstraction, Calendar View, search, import/export, and app integrations are not present on this branch. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the full audit.
