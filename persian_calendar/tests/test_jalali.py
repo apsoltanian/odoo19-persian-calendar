@@ -115,5 +115,48 @@ class TestJalaliCalendar(unittest.TestCase):
         for item in fixtures["month_lengths"]:
             self.assertEqual(month_length(item["year"], item["month"]), item["days"])
 
+    def test_official_iranian_nowruz_reference_table(self):
+        fixture_path = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "official_nowruz_1206_1498.json"
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        years = fixture["years"]
+        self.assertEqual(len(years), 293)
+
+        starts = []
+        for item in years:
+            jalali_year = item["jalali_year"]
+            official_start = date.fromisoformat(item["gregorian_nowruz"])
+            starts.append(official_start)
+            self.assertEqual(
+                to_gregorian(jalali_year, 1, 1).to_date(),
+                official_start,
+                f"Official Nowruz mismatch for Jalali year {jalali_year}",
+            )
+            self.assertEqual(
+                from_gregorian(official_start),
+                JalaliDate(jalali_year, 1, 1),
+            )
+            previous_day = date.fromordinal(official_start.toordinal() - 1)
+            previous_year = jalali_year - 1
+            self.assertEqual(
+                from_gregorian(previous_day),
+                JalaliDate(previous_year, 12, month_length(previous_year, 12)),
+                f"Esfand boundary mismatch before Jalali year {jalali_year}",
+            )
+
+        for index, item in enumerate(years[:-1]):
+            jalali_year = item["jalali_year"]
+            year_length = (starts[index + 1] - starts[index]).days
+            self.assertIn(year_length, (365, 366))
+            self.assertEqual(
+                is_leap_year(jalali_year),
+                year_length == 366,
+                f"Leap-year mismatch for Jalali year {jalali_year}",
+            )
+            self.assertEqual(
+                month_length(jalali_year, 12),
+                30 if year_length == 366 else 29,
+                f"Esfand length mismatch for Jalali year {jalali_year}",
+            )
+
 if __name__ == "__main__":
     unittest.main()
