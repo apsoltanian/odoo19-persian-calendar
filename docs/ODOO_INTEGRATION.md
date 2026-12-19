@@ -1,5 +1,7 @@
 # Odoo 19 integration
 
+The canonical addon is `persian_calendar`. Existing databases upgrading from the former `shamsi_calendar` technical name must follow [the compatibility migration guide](MODULE_RENAME.md).
+
 ## Current field integration
 
 The addon registers an OWL field widget named `persian_date` for Odoo `date` and
@@ -34,5 +36,8 @@ must be rejected or handled explicitly rather than silently converted.
 ## Validation
 
 The repository CI checks Python unit tests, JavaScript calendar tests, addon
-manifest/assets, QWeb XML well-formedness, and JavaScript syntax. A passing CI run
-does not replace an Odoo 19 installation test or browser-level HOOT test.
+manifest/assets, QWeb XML well-formedness, JavaScript syntax, and Odoo 19 addon
+installation. The migration workflow also upgrades a disposable database from the
+previous `shamsi_calendar` implementation and checks that both module records and a
+business-data sentinel survive. Passing CI does not replace browser-level HOOT tests
+or validation against a real deployment.
