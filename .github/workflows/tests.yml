@@ -93,6 +93,75 @@ jobs:
           printf '/** @odoo-module **/\n' > persian_calendar/static/lib/jalaali.js
           cat /tmp/jalaali-package/package/dist/index.js >> persian_calendar/static/lib/jalaali.js
           cp /tmp/jalaali-package/package/LICENSE persian_calendar/static/lib/JALAALI-JS-LICENSE
+          cp /tmp/jalaali-package/package/LICENSE persian_calendar/static/lib/JALAALI-JS-LICENSE
+
+      - name: Download previous addon revision for upgrade fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p legacy_source
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/tarball/9ffecd69eb9050945e7d466af233d55a2238f226" \
+            | tar -xz --strip-components=1 -C legacy_source
+
+      - name: Install previous shamsi_calendar in disposable Odoo database
+        run: |
+          docker run --rm --network host \
+            -v "$PWD/legacy_source/shamsi_calendar:/mnt/legacy-addons/shamsi_calendar:ro" \
+            --entrypoint odoo \
+            odoo:19.0 \
+              --db_host=127.0.0.1 \
+              --db_port=5432 \
+              --db_user=odoo \
+              --db_password=odoo \
+              --database=persian_calendar_upgrade_test \
+              --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/legacy-addons \
+              --init=shamsi_calendar \
+              --without-demo=all \
+              --stop-after-init
+
+      - name: Preserve a business-data sentinel before upgrade
+        run: |
+          docker run --rm --network host \
+            -v "$PWD/source/persian_calendar:/mnt/extra-addons/persian_calendar:ro" \
+            -v "$PWD/source/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
+            --entrypoint bash \
+            odoo:19.0 -lc 'odoo shell --no-http --db_host=127.0.0.1 --db_port=5432 --db_user=odoo --db_password=odoo --database=persian_calendar_upgrade_test --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons <<'"'"'PY'"'"'
+          env["res.partner"].create({"name": "Persian Calendar migration sentinel"})
+          PY'
+
+      - name: Upgrade the legacy module through its compatibility bridge
+        run: |
+          docker run --rm --network host \
+            -v "$PWD/source/persian_calendar:/mnt/extra-addons/persian_calendar:ro" \
+            -v "$PWD/source/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
+            --entrypoint odoo \
+            odoo:19.0 \
+              --db_host=127.0.0.1 \
+              --db_port=5432 \
+              --db_user=odoo \
+              --db_password=odoo \
+              --database=persian_calendar_upgrade_test \
+              --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
+              --update=shamsi_calendar \
+              --without-demo=all \
+              --stop-after-init
+
+      - name: Assert module states and business-data preservation
+        run: |
+          docker run --rm --network host \
+            --entrypoint python3 \
+            odoo:19.0 -c 'import psycopg2
+          db = psycopg2.connect(host="127.0.0.1", port=5432, user="odoo", password="odoo", dbname="persian_calendar_upgrade_test")
+          cur = db.cursor()
+          cur.execute("SELECT name, state FROM ir_module_module WHERE name IN (%s, %s) ORDER BY name", ("persian_calendar", "shamsi_calendar"))
+          assert cur.fetchall() == [("persian_calendar", "installed"), ("shamsi_calendar", "installed")]
+          cur.execute("SELECT count(*) FROM res_partner WHERE name = %s", ("Persian Calendar migration sentinel",))
+          assert cur.fetchone()[0] == 1
+          db.close()
+          print("Legacy module upgrade preserved the canonical addon state and business-data sentinel.")'
       - name: Install addon in clean Odoo 19 database
         run: |
           docker run --rm --network host \
