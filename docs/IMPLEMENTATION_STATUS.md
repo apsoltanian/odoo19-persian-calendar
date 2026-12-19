@@ -2,7 +2,8 @@
 
 Audit date: 2026-12-19  
 Audited branch: `develop`  
-Audited commit: `9ffecd69eb9050945e7d466af233d55a2238f226`  
+Audit baseline commit: `9ffecd69eb9050945e7d466af233d55a2238f226`  
+Current develop head after audit/test work: `3c98537894edd543dbbc668d09b471af7a7172def22e028c77890428cb277c83`  
 Target: Odoo 19 Community Edition
 
 ## Executive summary
@@ -37,7 +38,7 @@ Open PRs contain additional work, but neither is merged into `develop`; their co
 |---|---|---|
 | Python Jalali engine | Partial | Conversion, validation, leap year, month length, weekday, arithmetic, parsing, formatting; independent reference fixtures incomplete. |
 | JavaScript Jalali engine | Partial | Vendored `jalaali-js` adapter and Node tests exist. |
-| Python/JavaScript parity | Not implemented | No shared conformance fixture/test. |
+| Python/JavaScript parity | Partial | Both runtimes consume the same JSON conformance fixtures; coverage is limited to selected vectors and does not replace independent authoritative references. |
 | User calendar preference | Not implemented | No persistent Gregorian/Jalali/Auto setting. |
 | Regional/company/work-location policy | Not implemented | No policy model or admin configuration. |
 | Language-based defaults | Not implemented | No resolver. |
@@ -61,10 +62,10 @@ Open PRs contain additional work, but neither is merged into `develop`; their co
 ## Code-level observations
 
 1. The technical addon name conflicts with the directive. Renaming an Odoo module can affect module identity and installed databases; do not rename without a compatibility/migration plan.
-2. Python implements Borkowski directly while JavaScript wraps upstream `jalaali-js`. Separate implementations need shared parity fixtures before claiming identical behavior.
+2. Python implements Borkowski directly while JavaScript wraps upstream `jalaali-js`. Shared JSON conformance fixtures now run in both test suites, but coverage remains finite and independent authoritative references are still required.
 3. The current field widget is opt-in and does not provide user-wide calendar settings or globally replace native fields.
 4. The develop tree has no Calendar View, search, import, or export implementation.
-5. The CI workflow grants `contents: write` and writes generated vendored files back to develop on push. Review for least privilege and reproducible checked-in assets.
+5. The original CI workflow granted `contents: write` and wrote generated vendored files back to develop on push. Commit `3c98537894edd543dbbc668d09b471af7a7172def22e028c77890428cb277c83` removed this behavior: CI now requests `contents: read` and no longer mutates the branch.
 6. Clean addon installation does not prove browser behavior, preference resolution, Calendar View behavior, timezone correctness, lifecycle safety, or uninstall safety.
 
 ## Open pull requests (not merged)
@@ -85,21 +86,25 @@ No PR was merged and `main` was not modified during this audit.
 
 ## CI evidence
 
-| Run | Result | Executed checks |
-|---|---|---|
-| #159 (PR #1 head) | FAILURE | Python and JS passed; HOOT search-filter test failed on missing mock model `discuss.channel`. |
-| #167 (PR #4 head) | SUCCESS | Python and JS passed; clean Odoo 19 addon installation passed. |
+| Run | Commit/PR | Result | Executed checks |
+|---|---|---|---|
+| #159 | PR #1 head | FAILURE | Python and JS passed; HOOT search-filter test failed on missing mock model `discuss.channel`. |
+| #167 | PR #4 head | SUCCESS | Python and JS passed; clean Odoo 19 addon installation passed. |
+| #168 | Audit documentation commit | SUCCESS | Python, JS, and clean Odoo 19 addon installation passed. |
+| #173 | Shared Python fixture test commit | SUCCESS | Python and JS checks plus clean Odoo 19 addon installation passed. |
+| #174 | Shared JavaScript fixture test commit | SUCCESS | Python and JS checks plus clean Odoo 19 addon installation passed. |
+| #175 | Engine documentation commit | SUCCESS | Python, JS, and clean Odoo 19 addon installation passed. |
+| #172 | Shared fixture introduction | FAILURE | Python/JS and clean Odoo install passed; the old publish-generated-files step failed. This side effect was removed from the workflow. |
 
-These runs are tied to PR head commits, not the audited `develop` head. No claim is made that all project requirements passed.
+Run #176 validates the read-only workflow change and must be checked before declaring that CI change green. All results are tied to the exact commit shown by each run; no claim is made that all project requirements passed.
 
 ## First safe priorities
 
 1. Resolve the technical addon-name compatibility plan.
-2. Add shared Python/JavaScript conformance fixtures and parity tests.
-3. Add independent authoritative calendar reference fixtures and boundary tests.
-4. Fix and rerun PR #1's failing HOOT test before considering Calendar/Search integration.
-5. Implement persistent user preferences and deterministic Auto policy as a separate milestone.
-6. Review CI permissions and remove self-mutating workflow behavior.
+2. Add independent authoritative calendar reference fixtures and broader historical/boundary tests.
+3. Fix and rerun PR #1's failing HOOT test before considering Calendar/Search integration.
+4. Implement persistent user preferences and deterministic Auto policy as a separate milestone.
+5. Extend CI with HOOT, lifecycle, timezone, and regression coverage.
 
 ## Not verified
 
