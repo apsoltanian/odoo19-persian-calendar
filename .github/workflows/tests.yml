@@ -7,7 +7,7 @@ on:
     branches: [develop, main]
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   REPOSITORY: apsoltanian/odoo19-persian-calendar
@@ -53,37 +53,6 @@ jobs:
           node --check shamsi_calendar/static/lib/jalaali.js
           node --check shamsi_calendar/static/src/core/jalali.js
           npm run test:js
-      - name: Publish generated upstream files
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        working-directory: source
-        run: |
-          set -euo pipefail
-          publish_file() {
-            local path="$1"
-            local message="$2"
-            local encoded sha payload
-            encoded="$(base64 -w0 "$path")"
-            sha="$(curl --silent --fail -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$REPOSITORY/contents/$path?ref=develop" \
-              | jq -r '.sha // empty' || true)"
-            if [ -n "$sha" ]; then
-              payload="$(jq -n --arg message "$message" --arg content "$encoded" --arg branch develop --arg sha "$sha" '{message:$message,content:$content,branch:$branch,sha:$sha}')"
-            else
-              payload="$(jq -n --arg message "$message" --arg content "$encoded" --arg branch develop '{message:$message,content:$content,branch:$branch}')"
-            fi
-            curl --fail-with-body --silent --show-error -X PUT \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              -H "Content-Type: application/json" \
-              -d "$payload" \
-              "https://api.github.com/repos/$REPOSITORY/contents/$path"
-          }
-          publish_file shamsi_calendar/static/lib/jalaali.js "build: vendor jalaali-js 2.0.1"
-          publish_file shamsi_calendar/static/lib/JALAALI-JS-LICENSE "docs: include upstream MIT license"
-
   odoo-install:
     runs-on: ubuntu-latest
     services:
