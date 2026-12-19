@@ -42,3 +42,8 @@ All development takes place on `develop`. `main` is reserved for stable releases
 - [ ] Satisfy all release acceptance criteria.
 - [ ] Publish changelog and release notes.
 - [ ] Merge stable release into `main` and tag it.
+
+
+## Verified status update (2026-12-19)
+
+The audited `develop` branch contains the standalone engines and opt-in Date/Datetime field widget only. User preferences, policy resolution, full Calendar View, search integration, import/export, and application integrations remain unimplemented on this branch. PR #1 is open and its observed HOOT run failed; PR #4 is open and its observed engine/install validation run passed. Neither PR is merged. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for evidence and exact limitations.
