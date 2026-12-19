@@ -10,6 +10,13 @@
     }
 
     .o_persian_date_grid {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .o_persian_weekdays,
+    .o_persian_days_row {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
         gap: 2px;
@@ -26,6 +33,7 @@
     .o_persian_day {
         border: 0;
         border-radius: 0.25rem;
+        width: 100%;
         min-height: 2rem;
         background: transparent;
         color: inherit;
