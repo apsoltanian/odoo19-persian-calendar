@@ -41,3 +41,10 @@ successful round-trip test alone is not proof of calendar correctness.
 - Saturday-based weekday checks.
 - Daily Gregorian-to-Jalali-to-Gregorian round trips over the modern range.
 - Independent reference data comparison before demo release.
+
+
+## Shared runtime conformance
+
+The repository now keeps a shared JSON fixture at `tests/fixtures/calendar_conformance.json`. Both the Python and JavaScript test suites consume the same conversion, invalid-date, weekday, and month-length cases. This detects drift between the two runtime implementations.
+
+These fixtures are conformance cases, not yet a comprehensive independent authoritative reference dataset. The 1.0.0 acceptance gate still requires separately sourced reference fixtures, historical/boundary coverage, and expanded supported-range verification.
