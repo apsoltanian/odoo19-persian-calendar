@@ -12,6 +12,8 @@ All development takes place on `develop`. `main` is reserved for stable releases
 ## Phase 1 — Calendar core
 - [x] Select and document algorithm provenance.
 - [x] Implement conversion and validation APIs.
+- [x] Add shared Python/JavaScript conformance tests using one JSON fixture set.
+- [x] Add shared Python/JavaScript conformance tests using one JSON fixture set.
 - [ ] Add independent authoritative reference fixtures and boundary tests.
 - [ ] Verify leap-year and weekday behavior independently against official fixtures.
 
