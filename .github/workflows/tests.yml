@@ -93,7 +93,6 @@ jobs:
           printf '/** @odoo-module **/\n' > persian_calendar/static/lib/jalaali.js
           cat /tmp/jalaali-package/package/dist/index.js >> persian_calendar/static/lib/jalaali.js
           cp /tmp/jalaali-package/package/LICENSE persian_calendar/static/lib/JALAALI-JS-LICENSE
-          cp /tmp/jalaali-package/package/LICENSE persian_calendar/static/lib/JALAALI-JS-LICENSE
 
       - name: Download previous addon revision for upgrade fixture
         env:
@@ -125,10 +124,9 @@ jobs:
       - name: Preserve a business-data sentinel before upgrade
         run: |
           docker run --rm --network host \
-            -v "$PWD/source/persian_calendar:/mnt/extra-addons/persian_calendar:ro" \
-            -v "$PWD/source/shamsi_calendar:/mnt/extra-addons/shamsi_calendar:ro" \
+            -v "$PWD/legacy_source/shamsi_calendar:/mnt/legacy-addons/shamsi_calendar:ro" \
             --entrypoint bash \
-            odoo:19.0 -lc 'odoo shell --no-http --db_host=127.0.0.1 --db_port=5432 --db_user=odoo --db_password=odoo --database=persian_calendar_upgrade_test --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons <<'"'"'PY'"'"'
+            odoo:19.0 -lc 'odoo shell --no-http --db_host=127.0.0.1 --db_port=5432 --db_user=odoo --db_password=odoo --database=persian_calendar_upgrade_test --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/legacy-addons <<'"'"'PY'"'"'
           env["res.partner"].create({"name": "Persian Calendar migration sentinel"})
           PY'
 
