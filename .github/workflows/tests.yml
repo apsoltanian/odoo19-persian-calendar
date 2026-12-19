@@ -126,7 +126,7 @@ jobs:
           docker run --rm --network host \
             -v "$PWD/legacy_source/shamsi_calendar:/mnt/legacy-addons/shamsi_calendar:ro" \
             --entrypoint bash \
-            odoo:19.0 -lc "printf '%s\\n' 'env[\\"res.partner\\"].create({\\"name\\": \\"Persian Calendar migration sentinel\\"})' 'env.cr.commit()' | odoo shell --no-http --db_host=127.0.0.1 --db_port=5432 --db_user=odoo --db_password=odoo --database=persian_calendar_upgrade_test --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/legacy-addons"
+            odoo:19.0 -lc "printf '%s\n' 'env[\"res.partner\"].create({\"name\": \"Persian Calendar migration sentinel\"})' 'env.cr.commit()' | odoo shell --no-http --db_host=127.0.0.1 --db_port=5432 --db_user=odoo --db_password=odoo --database=persian_calendar_upgrade_test --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/legacy-addons"
 
       - name: Upgrade the legacy module through its compatibility bridge
         run: |
