@@ -49,3 +49,10 @@
 - Replacing PostgreSQL/Odoo native date storage with Jalali values.
 - Claiming compatibility with untested third-party addons.
 - Changing accounting calculations to use a non-Gregorian internal representation.
+
+
+## Audit clarification (2026-12-19)
+
+The repository currently ships its addon from `shamsi_calendar/`, so its technical name is `shamsi_calendar`; the requested name `persian_calendar` is not yet reflected in code. Any transition must preserve Odoo module identity and installed database compatibility.
+
+The audited `develop` branch currently provides an opt-in Jalali Date/Datetime widget and standalone conversion engines. It does not yet implement independent user preferences, regional defaults, full Jalali Calendar View, search, import/export, or application integrations. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the verified feature matrix and CI evidence.
