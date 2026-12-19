@@ -280,7 +280,7 @@ def parse_jalali(value: str) -> GregorianDate:
     if not isinstance(value, str):
         raise TypeError("Jalali date input must be a string")
     normalized = to_latin_digits(value).strip()
-    match = re.fullmatch(r"(\d{1,4})[/-](\d{1,2})[/-](\d{1,2})", normalized)
+    match = re.fullmatch(r"(-?\d{1,4})[/-](\d{1,2})[/-](\d{1,2})", normalized)
     if not match:
         raise ValueError("Use a Jalali date such as ۱۴۰۳/۰۱/۰۱")
     year, month, day = map(int, match.groups())
