@@ -51,18 +51,22 @@ These fixtures are conformance cases, not yet a comprehensive independent author
 
 ## Independent official reference data
 
-The repository includes `tests/fixtures/official_nowruz_1206_1498.json`, a CC0 dataset containing the official Gregorian date of 1 Farvardin for every Jalali year from 1206 through 1498.
+The repository includes `tests/fixtures/official_leap_years_1206_1498.json`, a CC0 dataset containing the official ordinary/leap-year markers for every Jalali year from 1206 through 1498.
 
 Source authority:
 - Calendar Center, Institute of Geophysics, University of Tehran, *Ordinary and Leap Solar Hijri Years (1206–1498)*: https://calendar.ut.ac.ir/documents/2139738/7092644/Kabise%2BShamsi%2B1206-1498.pdf
 - CC0 plain-text transcription used to prepare the fixture: https://github.com/Goudarz/PersianCalendar/blob/main/data/official/kabise-1206-1498.txt
 
-The transcription's 1206 entry was corrected from 1827-03-22 to 1827-03-21 after checking page 1 of the official PDF. The fixture records this correction in its source metadata.
+The official PDF legend states that one asterisk marks a four-year leap year and two asterisks mark a five-year leap year. Both Python and JavaScript test suites consume the 293 official leap-year assertions and verify the corresponding Esfand length (30 days in leap years, 29 in common years).
 
-Both Python and JavaScript test suites consume the same independent dataset. For every year, they verify:
-- Jalali 1 Farvardin converts to the official Gregorian Nowruz date.
-- The official Gregorian date converts back to Jalali 1 Farvardin.
-- The day before Nowruz maps to the final day of Esfand in the preceding Jalali year.
-- For each year with a following entry, the interval between official Nowruz dates independently determines whether the year has 365 or 366 days; the engine's leap-year result and Esfand length must agree.
+### Exact Nowruz dates require a separate reference
 
-This is an authoritative cross-check for the stated 1206–1498 table only. It does not validate the entire algorithmic range (-61 through 3177), nor does it establish that every historical or far-future definition of the Persian calendar is identical. The computational range and independently verified official range must remain distinct in documentation and release claims.
+The Gregorian date column in the published table is deliberately not treated as a conversion oracle. Initial comparison found that some printed Gregorian dates do not agree with independently corroborated civil dates for 1 Farvardin. For example, the table's date column lists 20 March 2021 for 1400, while independent calendar references identify 21 March 2021 as 1 Farvardin 1400. The published table may be listing equinox dates rather than the civil first day in all cases, or may contain date-column errors; this requires clarification from the issuing authority.
+
+Accordingly:
+- The official star markers are used only to validate leap-year status.
+- The date column is excluded from automated conversion assertions.
+- Exact Gregorian/Jalali conversion fixtures remain a separate dataset and need independently verified, date-specific sources.
+- The current leap-year comparison covers 1206–1498 only; it does not validate the full computational range (-61 through 3177).
+
+The computational range and independently verified official range must remain distinct in documentation and release claims.
