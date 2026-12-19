@@ -23,6 +23,17 @@ class TestAddonStructure(unittest.TestCase):
         for asset in assets:
             self.assertTrue((ROOT / asset).is_file(), asset)
 
+    def test_legacy_addon_is_a_thin_dependency_bridge(self):
+        legacy = ROOT / "shamsi_calendar"
+        manifest = ast.literal_eval((legacy / "__manifest__.py").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["depends"], ["persian_calendar"])
+        self.assertEqual(manifest["data"], [])
+        self.assertNotIn("assets", manifest)
+        self.assertEqual(
+            {item.name for item in legacy.iterdir() if item.is_file()},
+            {"__init__.py", "__manifest__.py"},
+        )
+
     def test_qweb_template_is_well_formed(self):
         ET.parse(ADDON / "static/src/fields/persian_date_field.xml")
 
