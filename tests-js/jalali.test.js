@@ -80,3 +80,58 @@ test("shared cross-runtime conformance fixtures", () => {
         assert.equal(monthLength(item.year, item.month), item.days);
     }
 });
+
+
+test("official Iranian Nowruz reference table (1206–1498 AP)", () => {
+    const official = JSON.parse(
+        readFileSync(new URL("../tests/fixtures/official_nowruz_1206_1498.json", import.meta.url), "utf8")
+    );
+    assert.equal(official.years.length, 293);
+
+    const starts = official.years.map((item) => {
+        const [gy, gm, gd] = item.gregorian_nowruz.split("-").map(Number);
+        const start = Date.UTC(gy, gm - 1, gd);
+        assert.deepEqual(
+            toGregorian(item.jalali_year, 1, 1),
+            { year: gy, month: gm, day: gd },
+            `Official Nowruz mismatch for Jalali year ${item.jalali_year}`
+        );
+        assert.deepEqual(
+            fromGregorian(gy, gm, gd),
+            { year: item.jalali_year, month: 1, day: 1 }
+        );
+
+        const previous = new Date(start - 86400000);
+        const previousYear = item.jalali_year - 1;
+        assert.deepEqual(
+            fromGregorian(
+                previous.getUTCFullYear(),
+                previous.getUTCMonth() + 1,
+                previous.getUTCDate()
+            ),
+            {
+                year: previousYear,
+                month: 12,
+                day: monthLength(previousYear, 12),
+            },
+            `Esfand boundary mismatch before Jalali year ${item.jalali_year}`
+        );
+        return start;
+    });
+
+    for (let index = 0; index < official.years.length - 1; index += 1) {
+        const year = official.years[index].jalali_year;
+        const yearLength = (starts[index + 1] - starts[index]) / 86400000;
+        assert.ok(yearLength === 365 || yearLength === 366);
+        assert.equal(
+            isLeapYear(year),
+            yearLength === 366,
+            `Leap-year mismatch for Jalali year ${year}`
+        );
+        assert.equal(
+            monthLength(year, 12),
+            yearLength === 366 ? 30 : 29,
+            `Esfand length mismatch for Jalali year ${year}`
+        );
+    }
+});
